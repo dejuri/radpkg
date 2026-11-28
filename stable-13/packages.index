@@ -214,6 +214,7 @@ sys-libs/zlib
 sys-power/brightnessctl
 sys-power/ddccontrol
 sys-power/ddcutil
+sys-power/upower
 sys-process/btop
 www-client/helium-bin
 www-client/links

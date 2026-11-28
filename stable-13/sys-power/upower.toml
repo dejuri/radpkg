@@ -1,0 +1,16 @@
+[package]
+name = "upower"
+version = "1.91.5"
+description = "The UPower package provides an interface for enumerating power devices, listening to device events, and querying history and statistics. Any application or service on the system can access the org.freedesktop.UPower service via the system message bus"
+source = "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.5/upower-v1.91.5.tar.bz2"
+sha256 = "c465a1c7fc05d00ac2bc7321c19b9b7e479410d8392bd7eb3e714275729629fd"
+
+[build]
+system = "manual"
+depends = "libgudev,libusb,polkit,gobject-introspection,glib"
+build_commands = [
+	"mkdir build",
+	"meson setup build --prefix=$PREFIX --buildtype=release -D gtk-doc=false -D man=false -D systemdsystemunitdir=no -D udevrulesdir=$PREFIX/lib/udev/rules.d",
+	"ninja -j$RAD_CORES -C build"
+]
+install_command = "DESTDIR=$DESTDIR ninja -C build install"
