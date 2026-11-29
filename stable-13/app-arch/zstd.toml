@@ -1,0 +1,17 @@
+[package]
+name = "zstd"
+version = "1.5.7"
+description = "Zstandard is a real-time compression algorithm, providing high compression ratios. It offers a very wide range of compression / speed trade-offs, while being backed by a very fast decoder"
+source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+
+[build]
+system = "manual"
+depends = "make"
+build_commands = [
+	"make prefix=$PREFIX -j$RAD_CORES"
+]
+install_commands = [
+	"make DESTDIR=$DESTDIR prefix=$PREFIX install",
+	"rm -v $DESTDIR$PREFIX/lib/libzstd.a"
+]

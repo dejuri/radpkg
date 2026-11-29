@@ -2,7 +2,9 @@ app-accessibility/at-spi2-core
 app-admin/doas
 app-arch/bzip2
 app-arch/gzip
+app-arch/lz4
 app-arch/xz-utils
+app-arch/zstd
 app-crypt/gcr
 app-crypt/gcr4
 app-crypt/gnupg
@@ -186,6 +188,7 @@ net-vpn/logmein-hamachi
 sys-apps/coreutils
 sys-apps/dbus
 sys-apps/dinit
+sys-apps/file
 sys-apps/keyutils
 sys-apps/rad
 sys-apps/xdg-desktop-portal
