@@ -10,15 +10,15 @@ system = "manual"
 depends = "libpipeline,groff,gdbm"
 build_commands = [
 '''
-./configure --prefix=$PREFIX                          \
+./configure --prefix=$PREFIX \
             --docdir=$PREFIX/share/doc/man-db-{version} \
-            --sysconfdir=/etc                         \
-            --disable-setuid                          \
-            --enable-cache-owner=bin                  \
-            --with-browser=$PREFIX/bin/lynx           \
-            --with-vgrind=$PREFIX/bin/vgrind          \
-            --with-grap=$PREFIX/bin/grap              \
-            --with-systemdtmpfilesdir=                \
+            --sysconfdir=/etc \
+            --disable-setuid \
+            --enable-cache-owner=bin \
+            --with-browser=$PREFIX/bin/lynx \
+            --with-vgrind=$PREFIX/bin/vgrind \
+            --with-grap=$PREFIX/bin/grap \
+            --with-systemdtmpfilesdir= \
             --with-systemdsystemunitdir=
 ''',
 	'make -j$RAD_CORES'

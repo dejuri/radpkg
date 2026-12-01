@@ -15,15 +15,15 @@ set -e
 mkdir -p build
 cd build
 rm -rf ./*
-../configure --prefix=$PREFIX       \
-             --sysconfdir=/etc      \
-             --enable-ld=default    \
-             --enable-plugins       \
-             --enable-shared        \
-             --disable-werror       \
-             --enable-64-bit-bfd    \
-             --enable-new-dtags     \
-             --with-system-zlib     \
+../configure --prefix=$PREFIX \
+             --sysconfdir=/etc \
+             --enable-ld=default \
+             --enable-plugins \
+             --enable-shared \
+             --disable-werror \
+             --enable-64-bit-bfd \
+             --enable-new-dtags \
+             --with-system-zlib \
              --with-lib-path=$PREFIX/lib \
              --enable-default-hash-style=gnu
 make tooldir=$PREFIX -j$RAD_CORES

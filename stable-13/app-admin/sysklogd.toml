@@ -9,11 +9,11 @@ sha256 = "67f49c6b2e9d75ce15202db815112719f4af0db8901032f0c3a0cec1b9f65551"
 system = "manual"
 build_commands = [
 '''
-./configure --prefix=$PREFIX     \
-            --sysconfdir=/etc    \
-            --runstatedir=/run   \
-            --without-logger     \
-            --disable-static     \
+./configure --prefix=$PREFIX \
+            --sysconfdir=/etc \
+            --runstatedir=/run \
+            --without-logger \
+            --disable-static \
             --docdir=$PREFIX/share/doc/sysklogd-{version}
 ''',
 	'make -j$RAD_CORES'

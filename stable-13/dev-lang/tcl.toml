@@ -20,14 +20,14 @@ sed -e "s|$SRCDIR/unix|$PREFIX/lib|" \
     -i tclConfig.sh
 
 sed -e "s|$SRCDIR/unix/pkgs/tdbc1.1.13|$PREFIX/lib/tdbc1.1.13|" \
-    -e "s|$SRCDIR/pkgs/tdbc1.1.13/generic|$PREFIX/include|"     \
-    -e "s|$SRCDIR/pkgs/tdbc1.1.13/library|$PREFIX/lib/tcl8.6|"  \
-    -e "s|$SRCDIR/pkgs/tdbc1.1.13|$PREFIX/include|"             \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13/generic|$PREFIX/include|" \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13/library|$PREFIX/lib/tcl8.6|" \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13|$PREFIX/include|" \
     -i pkgs/tdbc1.1.13/tdbcConfig.sh
 
 sed -e "s|$SRCDIR/unix/pkgs/itcl4.3.7|$PREFIX/lib/itcl4.3.7|" \
-    -e "s|$SRCDIR/pkgs/itcl4.3.7/generic|$PREFIX/include|"    \
-    -e "s|$SRCDIR/pkgs/itcl4.3.7|$PREFIX/include|"            \
+    -e "s|$SRCDIR/pkgs/itcl4.3.7/generic|$PREFIX/include|" \
+    -e "s|$SRCDIR/pkgs/itcl4.3.7|$PREFIX/include|" \
     -i pkgs/itcl4.3.7/itclConfig.sh
 '''
 ]

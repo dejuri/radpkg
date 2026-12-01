@@ -51,9 +51,9 @@ else
             -D vconsole=false
     udev_helpers=$(grep "'name' :" ../src/udev/meson.build | \
                    awk '{print $3}' | tr -d ",'" | grep -v 'udevadm')
-    ninja udevadm systemd-hwdb                                           \
+    ninja udevadm systemd-hwdb \
           $(ninja -n | grep -Eo '(src/(lib)?udev|rules.d|hwdb.d)/[^ ]*') \
-          $(realpath libudev.so --relative-to .)                         \
+          $(realpath libudev.so --relative-to .) \
           $udev_helpers
 fi
 '''
@@ -98,29 +98,29 @@ install -vm644 ../network/99-default.link          $D$PREFIX/lib/udev/network
 cd $SRC
 wget -q -O udev-lfs-20230818.tar.xz https://anduin.linuxfromscratch.org/LFS/udev-lfs-20230818.tar.xz
 tar -xf udev-lfs-20230818.tar.xz
-cp -v udev-lfs-20230818/init-net-rules.sh        \
-      udev-lfs-20230818/write_net_rules          \
+cp -v udev-lfs-20230818/init-net-rules.sh \
+      udev-lfs-20230818/write_net_rules \
       udev-lfs-20230818/rule_generator.functions \
       $D$PREFIX/lib/udev
 
 wget -q -O systemd-man-pages-262.2.tar.xz https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-262.2.tar.xz
 install -vm755 -d $D$PREFIX/share/man
-tar -xf systemd-man-pages-262.2.tar.xz                                \
-    --no-same-owner --strip-components=1                              \
-    -C $D$PREFIX/share/man --wildcards '*/udev*' '*/libudev*'         \
-                                       '*/systemd.link.5'             \
-                                       '*/systemd-hwdb.8'             \
+tar -xf systemd-man-pages-262.2.tar.xz \
+    --no-same-owner --strip-components=1 \
+    -C $D$PREFIX/share/man --wildcards '*/udev*' '*/libudev*' \
+                                       '*/systemd.link.5' \
+                                       '*/systemd-hwdb.8' \
                                        '*/systemd-udevd.service.8'
 
-sed 's|systemd/network|udev/network|'                                 \
-    $D$PREFIX/share/man/man5/systemd.link.5                           \
+sed 's|systemd/network|udev/network|' \
+    $D$PREFIX/share/man/man5/systemd.link.5 \
   > $D$PREFIX/share/man/man5/udev.link.5
 
 sed 's/systemd\(\\\?-\)/udev\1/' $D$PREFIX/share/man/man8/systemd-hwdb.8 \
   > $D$PREFIX/share/man/man8/udev-hwdb.8
 
-sed 's|lib.*udevd|sbin/udevd|'                                        \
-    $D$PREFIX/share/man/man8/systemd-udevd.service.8                  \
+sed 's|lib.*udevd|sbin/udevd|' \
+    $D$PREFIX/share/man/man8/systemd-udevd.service.8 \
   > $D$PREFIX/share/man/man8/udevd.8
 
 rm $D$PREFIX/share/man/man*/systemd*
