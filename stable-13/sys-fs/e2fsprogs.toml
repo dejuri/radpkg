@@ -1,0 +1,39 @@
+[package]
+name = "e2fsprogs"
+version = "1.47.4"
+description = "The E2fsprogs package contains the utilities for handling the ext2 file system. It also supports the ext3 and ext4 journaling file systems"
+source = "https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz"
+sha256 = "bf5442fd6277b00416c33c0955c7dac94e8c0e570b5bd353f307b51a3eded442"
+
+[build]
+system = "manual"
+depends = "util-linux"
+build_commands = [
+'''
+set -e
+mkdir -p build
+cd build
+../configure --prefix=$PREFIX \
+            --sysconfdir=/etc \
+            --enable-elf-shlibs \
+            --disable-libblkid \
+            --disable-libuuid \
+            --disable-uuidd \
+            --disable-fsck
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+make -C build DESTDIR=$DESTDIR install
+
+for l in com_err e2p ext2fs ss; do
+    rm -fv $DESTDIR$PREFIX/lib/lib$l.a
+done
+gunzip -v $DESTDIR$PREFIX/share/info/libext2fs.info.gz
+'''
+]
+post_install = [
+	'install-info --dir-file=/usr/share/info/dir /usr/share/info/libext2fs.info'
+]

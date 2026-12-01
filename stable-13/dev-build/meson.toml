@@ -1,0 +1,53 @@
+[package]
+name = "meson"
+version = "1.12.1"
+description = "Meson is an open source build system designed to be both extremely fast and as user friendly as possible"
+source = "https://github.com/mesonbuild/meson/releases/download/1.12.1/meson-1.12.1.tar.gz"
+sha256 = "ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743"
+
+[build]
+system = "manual"
+depends = "python"
+build_commands = [
+	'pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD'
+]
+install_commands = [
+'''
+set -e
+pip3 install --no-index --find-links dist --root=$DESTDIR --prefix=$PREFIX meson
+install -vDm644 data/shell-completions/bash/meson $DESTDIR$PREFIX/share/bash-completion/completions/meson
+install -vDm644 data/shell-completions/zsh/_meson $DESTDIR$PREFIX/share/zsh/site-functions/_meson
+
+mkdir -pv $DESTDIR$PREFIX/share/meson/cross
+mkdir -pv $DESTDIR$PREFIX/share/meson/native
+for i in cross/lib32 native/x86; do
+cat > $DESTDIR$PREFIX/share/meson/$i << "EOF"
+[binaries]
+c = ['gcc', '-m32']
+cpp = ['g++', '-m32']
+rust = ['rustc', '--target', 'i686-unknown-linux-gnu']
+pkg-config = 'i686-pc-linux-gnu-pkg-config'
+ar = '/usr/bin/ar'
+strip = '/usr/bin/strip'
+cups-config = 'cups-config'
+llvm-config = 'llvm-config'
+exe_wrapper = ''
+
+[built-in options]
+libdir = 'lib32'
+
+[properties]
+sizeof_void* = 4
+sizeof_long = 4
+
+[host_machine]
+system = 'linux'
+subsystem = 'linux'
+kernel = 'linux'
+cpu_family = 'x86'
+cpu = 'i686'
+endian = 'little'
+EOF
+done
+'''
+]

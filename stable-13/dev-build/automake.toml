@@ -1,0 +1,17 @@
+[package]
+name = "automake"
+version = "1.20"
+description = "The Automake package contains programs for generating Makefiles for use with Autoconf"
+source = "https://ftpmirror.gnu.org/automake/automake-1.20.tar.xz"
+sha256 = "f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248"
+
+[build]
+system = "manual"
+depends = "autoconf,perl"
+build_commands = [
+	'./configure --prefix=$PREFIX --docdir=$PREFIX/share/doc/automake-{version}',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install'
+]

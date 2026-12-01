@@ -1,0 +1,49 @@
+[package]
+name = "vim"
+version = "9.2.1351"
+description = "The Vim package contains a powerful text editor"
+source = "https://github.com/vim/vim/archive/v9.2.1351/vim-9.2.1351.tar.gz"
+sha256 = "f5e1c90b7d64ae3349015c514bbad89df3c92dc5115513b5b71269e7c36437da"
+
+[build]
+system = "manual"
+depends = "ncurses"
+build_commands = [
+	"echo '#define SYS_VIMRC_FILE \"/etc/vimrc\"' >> src/feature.h",
+	'./configure --prefix=$PREFIX',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+'''
+set -e
+make DESTDIR=$DESTDIR install
+mkdir $DESTDIR$PREFIX/share/doc/vim-{version} -p
+ln -sv vim $DESTDIR$PREFIX/bin/vi
+for L in $(find $DESTDIR$PREFIX/share/man -name vim.1); do
+    ln -sv vim.1 $(dirname $L)/vi.1
+done
+
+VV=vim$(echo {version} | cut -d. -f1,2 | tr -d .)
+ln -sv ../vim/$VV/doc $DESTDIR$PREFIX/share/doc/vim-{version}
+'''
+]
+post_install = [
+'''
+[ -f /etc/vimrc ] || cat > /etc/vimrc << "EOF"
+# Begin /etc/vimrc
+
+source $VIMRUNTIME/defaults.vim
+let skip_defaults_vim=1
+
+set nocompatible
+set backspace=2
+set mouse=
+syntax on
+if (&term == "xterm") || (&term == "putty")
+  set background=dark
+endif
+
+# End /etc/vimrc
+EOF
+'''
+]

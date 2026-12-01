@@ -1,0 +1,16 @@
+[package]
+name = "mpdecimal"
+version = "4.0.1"
+description = "The mpdecimal package contains fast C/C++ libraries for correctly-rounded arbitrary precision decimal floating point arithmetic"
+source = "https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz"
+sha256 = "96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8"
+
+[build]
+system = "manual"
+build_commands = [
+	'./configure --prefix=$PREFIX --disable-static --docdir=$PREFIX/share/doc/mpdecimal-{version}',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install'
+]

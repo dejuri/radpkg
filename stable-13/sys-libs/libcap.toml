@@ -1,0 +1,39 @@
+[package]
+name = "libcap"
+version = "2.78"
+description = "The Libcap package implements the userspace interface to the POSIX 1003.1e capabilities available in Linux kernels"
+source = "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
+sha256 = "0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11"
+
+[build]
+system = "manual"
+multilib_support = true
+build_commands = [
+	'if [ "$IS_M32" != 1 ]; then sed -i "/install -m.*STA/d" libcap/Makefile; fi',
+'''
+set -e
+export GOLANG=no
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    make CC="gcc -m32 -march=i686" -C libcap -j$RAD_CORES
+else
+    make prefix=$PREFIX lib=lib -j$RAD_CORES
+fi
+'''
+]
+install_commands = [
+'''
+set -e
+export GOLANG=no
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR= CC="gcc -m32 -march=i686" lib=lib32 prefix=$PWD/m32-image$PREFIX -C libcap install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    sed -e "s|^libdir=.*|libdir=$LIBDIR|" -i $DESTDIR$LIBDIR/pkgconfig/libcap.pc $DESTDIR$LIBDIR/pkgconfig/libpsx.pc
+    chmod -v 755 $DESTDIR$LIBDIR/libcap.so.{version}
+    rm -rf m32-image
+else
+    make prefix=$PREFIX lib=lib DESTDIR=$DESTDIR install
+fi
+'''
+]

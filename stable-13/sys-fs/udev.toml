@@ -1,0 +1,131 @@
+[package]
+name = "udev"
+version = "262.2"
+description = "The Udev package contains programs for dynamic creation of device nodes (built from the systemd sources)"
+source = "https://github.com/systemd/systemd/archive/v262.2/systemd-262.2.tar.gz"
+sha256 = "116432ee9dce9bfef4c7da7963c6de41899ab44197f2876ee99545707a5c7c1f"
+
+[build]
+system = "manual"
+multilib_support = true
+depends = "meson,ninja,gperf,jinja2,libcap,kmod"
+build_commands = [
+'''
+set -e
+
+if [ "$IS_M32" != 1 ]; then
+    sed -e 's/GROUP="render"/GROUP="video"/' \
+        -e 's/GROUP="sgx", //' \
+        -i rules.d/50-udev-default.rules.in
+    sed -i '/systemd-sysctl/s/^/#/' rules.d/99-systemd.rules.in
+    sed -e '/NETWORK_DIRS/s/systemd/udev/' \
+        -i src/libsystemd/sd-network/network-util.h
+fi
+''',
+'''
+set -e
+mkdir -p build
+cd build
+rm -rf ./*
+if [ "$IS_M32" = 1 ]; then
+    LANG=en_US.UTF-8 \
+    meson setup .. \
+        --prefix=$PREFIX \
+        --buildtype=release \
+        --cross-file=lib32 \
+        -D mode=release \
+        -D dev-kvm-mode=0660 \
+        -D link-udev-shared=false \
+        -D logind=false \
+        -D vconsole=false
+    ninja $(grep -o -E "^build (src/libudev|src/udev)[^:]*" build.ninja | awk '{ print $2 }') \
+          $(realpath libudev.so --relative-to .)
+else
+    meson setup .. \
+            --prefix=$PREFIX \
+            --buildtype=release \
+            -D mode=release \
+            -D dev-kvm-mode=0660 \
+            -D link-udev-shared=false \
+            -D logind=false \
+            -D vconsole=false
+    udev_helpers=$(grep "'name' :" ../src/udev/meson.build | \
+                   awk '{print $3}' | tr -d ",'" | grep -v 'udevadm')
+    ninja udevadm systemd-hwdb                                           \
+          $(ninja -n | grep -Eo '(src/(lib)?udev|rules.d|hwdb.d)/[^ ]*') \
+          $(realpath libudev.so --relative-to .)                         \
+          $udev_helpers
+fi
+'''
+]
+install_commands = [
+'''
+set -e
+SRC=$(pwd)
+cd build
+D=$DESTDIR
+
+if [ "$IS_M32" = 1 ]; then
+    mkdir -pv $D$LIBDIR/pkgconfig
+    cp -av libudev.so libudev.so*[0-9] $D$LIBDIR/
+    cp src/libudev/libudev.pc $D$LIBDIR/pkgconfig/
+    exit 0
+fi
+
+udev_helpers=$(grep "'name' :" ../src/udev/meson.build | \
+               awk '{print $3}' | tr -d ",'" | grep -v 'udevadm')
+
+for base in $D$PREFIX/lib $D/etc; do
+    install -vm755 -d $base/udev/hwdb.d $base/udev/rules.d $base/udev/network
+done
+install -vm755 -d $D$PREFIX/bin $D$PREFIX/sbin $D$PREFIX/include
+install -vm755 -d $D$PREFIX/lib/pkgconfig $D$PREFIX/share/pkgconfig
+install -vm755 udevadm                             $D$PREFIX/bin/
+install -vm755 systemd-hwdb                        $D$PREFIX/bin/udev-hwdb
+ln      -svfn  ../bin/udevadm                      $D$PREFIX/sbin/udevd
+cp      -av    libudev.so libudev.so*[0-9]         $D$PREFIX/lib/
+install -vm644 ../src/libudev/libudev.h            $D$PREFIX/include/
+install -vm644 src/libudev/*.pc                    $D$PREFIX/lib/pkgconfig/
+install -vm644 src/udev/*.pc                       $D$PREFIX/share/pkgconfig/
+install -vm644 ../src/udev/udev.conf               $D/etc/udev/
+install -vm644 rules.d/* ../rules.d/README         $D$PREFIX/lib/udev/rules.d/
+install -vm644 $(find ../rules.d/*.rules \
+                      -not -name '*power-switch*') $D$PREFIX/lib/udev/rules.d/
+install -vm644 hwdb.d/* ../hwdb.d/*.hwdb ../hwdb.d/README $D$PREFIX/lib/udev/hwdb.d/
+install -vm755 $udev_helpers                       $D$PREFIX/lib/udev
+install -vm644 ../network/99-default.link          $D$PREFIX/lib/udev/network
+
+cd $SRC
+wget -q -O udev-lfs-20230818.tar.xz https://anduin.linuxfromscratch.org/LFS/udev-lfs-20230818.tar.xz
+tar -xf udev-lfs-20230818.tar.xz
+cp -v udev-lfs-20230818/init-net-rules.sh        \
+      udev-lfs-20230818/write_net_rules          \
+      udev-lfs-20230818/rule_generator.functions \
+      $D$PREFIX/lib/udev
+
+wget -q -O systemd-man-pages-262.2.tar.xz https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-262.2.tar.xz
+install -vm755 -d $D$PREFIX/share/man
+tar -xf systemd-man-pages-262.2.tar.xz                                \
+    --no-same-owner --strip-components=1                              \
+    -C $D$PREFIX/share/man --wildcards '*/udev*' '*/libudev*'         \
+                                       '*/systemd.link.5'             \
+                                       '*/systemd-hwdb.8'             \
+                                       '*/systemd-udevd.service.8'
+
+sed 's|systemd/network|udev/network|'                                 \
+    $D$PREFIX/share/man/man5/systemd.link.5                           \
+  > $D$PREFIX/share/man/man5/udev.link.5
+
+sed 's/systemd\(\\\?-\)/udev\1/' $D$PREFIX/share/man/man8/systemd-hwdb.8 \
+  > $D$PREFIX/share/man/man8/udev-hwdb.8
+
+sed 's|lib.*udevd|sbin/udevd|'                                        \
+    $D$PREFIX/share/man/man8/systemd-udevd.service.8                  \
+  > $D$PREFIX/share/man/man8/udevd.8
+
+rm $D$PREFIX/share/man/man*/systemd*
+'''
+]
+post_install = [
+	'udev-hwdb update'
+]

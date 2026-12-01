@@ -1,0 +1,18 @@
+[package]
+name = "texinfo"
+version = "7.3"
+description = "The Texinfo package contains programs for reading, writing, and converting info pages"
+source = "https://ftpmirror.gnu.org/texinfo/texinfo-7.3.tar.xz"
+sha256 = "51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e"
+
+[build]
+system = "manual"
+depends = "perl,ncurses"
+build_commands = [
+	'./configure --prefix=$PREFIX',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install',
+	'make DESTDIR=$DESTDIR TEXMF=$PREFIX/share/texmf install-tex'
+]

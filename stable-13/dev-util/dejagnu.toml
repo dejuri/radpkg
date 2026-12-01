@@ -1,0 +1,29 @@
+[package]
+name = "dejagnu"
+version = "1.6.3"
+description = "The DejaGnu package contains a framework for running test suites on GNU tools. It is written in expect, which itself uses Tcl"
+source = "https://ftpmirror.gnu.org/dejagnu/dejagnu-1.6.3.tar.gz"
+sha256 = "87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3"
+
+[build]
+system = "manual"
+depends = "expect,texinfo"
+build_commands = [
+'''
+set -e
+# upstream recommends a dedicated build directory
+mkdir -p build
+cd build
+../configure --prefix=$PREFIX
+makeinfo --html --no-split -o doc/dejagnu.html ../doc/dejagnu.texi
+makeinfo --plaintext       -o doc/dejagnu.txt  ../doc/dejagnu.texi
+'''
+]
+install_commands = [
+'''
+set -e
+make -C build DESTDIR=$DESTDIR install
+install -v -dm755 $DESTDIR$PREFIX/share/doc/dejagnu-{version}
+install -v -m644 build/doc/dejagnu.html build/doc/dejagnu.txt $DESTDIR$PREFIX/share/doc/dejagnu-{version}
+'''
+]

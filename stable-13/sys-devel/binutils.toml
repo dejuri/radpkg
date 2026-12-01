@@ -6,17 +6,37 @@ source = "https://sourceware.org/pub/binutils/releases/binutils-2.46.0.tar.xz"
 sha256 = "d75a94f4d73e7a4086f7513e67e439e8fcdcbb726ffe63f4661744e6256b2cf2"
 
 [build]
-system = "autotools"
+system = "manual"
 multilib_support = false
-configure_args = [
-	"--sysconfdir=/etc",
-	"--enable-ld=default",
-	"--enable-plugins",
-	"--enable-shared",
-	"--disable-werror",
-	"--enable-64-bit-bfd",
-	"--enable-new-dtags",
-	"--with-system-zlib",
-	"--with-lib-path=/usr/lib", 
-	"--enable-default-hash-style=gnu"
+depends = "zlib"
+build_commands = [
+'''
+set -e
+mkdir -p build
+cd build
+rm -rf ./*
+../configure --prefix=$PREFIX       \
+             --sysconfdir=/etc      \
+             --enable-ld=default    \
+             --enable-plugins       \
+             --enable-shared        \
+             --disable-werror       \
+             --enable-64-bit-bfd    \
+             --enable-new-dtags     \
+             --with-system-zlib     \
+             --with-lib-path=$PREFIX/lib \
+             --enable-default-hash-style=gnu
+make tooldir=$PREFIX -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+cd build
+make tooldir=$PREFIX DESTDIR=$DESTDIR install
+for l in bfd ctf ctf-nobfd gprofng opcodes sframe; do
+    rm -fv $DESTDIR$PREFIX/lib/lib$l.a
+done
+rm -rfv $DESTDIR$PREFIX/share/doc/gprofng
+'''
 ]

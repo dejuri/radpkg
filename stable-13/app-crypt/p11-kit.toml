@@ -10,7 +10,7 @@ system = "manual"
 depends = "libtasn1"
 build_commands = [
 	"sed '20,$ d' -i trust/trust-extract-compat",
-	"printf \"# Copy existing anchor modifications to /etc/ssl/local\\n/usr/libexec/make-ca/copy-trust-modifications\\n\\n# Update trust stores\\n/usr/sbin/make-ca -r\" > trust/trust-extract-compat",
+	"printf \"# copy existing anchor modifications to /etc/ssl/local\\n/usr/libexec/make-ca/copy-trust-modifications\\n\\n# update trust stores\\n/usr/sbin/make-ca -r\" > trust/trust-extract-compat",
 	"mkdir p11-build",
 	"meson setup p11-build --prefix=$PREFIX --buildtype=release -D trust_paths=/etc/pki/anchors",
 	"ninja -j$RAD_CORES -C p11-build"

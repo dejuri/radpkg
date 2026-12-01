@@ -1,0 +1,39 @@
+[package]
+name = "kmod"
+version = "34.3"
+description = "The Kmod package contains libraries and utilities for loading kernel modules"
+source = "https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.3.tar.xz"
+sha256 = "985554de49c21a58abd68c6cda2251384e1e5bb08b3b14c7f02b51f4c90c2958"
+
+[build]
+system = "manual"
+multilib_support = true
+depends = "meson,ninja"
+build_commands = [
+'''
+set -e
+mkdir -p build
+cd build
+rm -rf ./*
+if [ "$IS_M32" = 1 ]; then
+    meson setup --prefix=$PREFIX --buildtype=release --cross-file=lib32 -D manpages=false ..
+else
+    meson setup --prefix=$PREFIX --buildtype=release -D manpages=false ..
+fi
+ninja -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+cd build
+if [ "$IS_M32" = 1 ]; then
+    DESTDIR=$PWD/m32-image ninja install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    DESTDIR=$DESTDIR ninja install
+fi
+'''
+]

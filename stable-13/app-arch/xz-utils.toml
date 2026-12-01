@@ -7,9 +7,30 @@ sha256 = "4ce24038fd4221e0d13bc1a2de7a4db56e90b92b3bf75321f6c14be73f65de4b"
 
 [build]
 system = "manual"
+multilib_support = true
 depends = "make"
 build_commands = [
-	"./configure --prefix=$PREFIX --disable-static --docdir=$PREFIX/share/doc/xz-{version}",
-	"make -j$RAD_CORES"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    CC="gcc -m32" ./configure --host=i686-pc-linux-gnu --prefix=$PREFIX --libdir=$LIBDIR --disable-static
+else
+    ./configure --prefix=$PREFIX --disable-static --docdir=$PREFIX/share/doc/xz-{version}
+fi
+''',
+'make -j$RAD_CORES'
 ]
-install_command = "make DESTDIR=$DESTDIR install"
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

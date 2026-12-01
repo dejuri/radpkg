@@ -1,0 +1,20 @@
+[package]
+name = "tar"
+version = "1.35"
+description = "The Tar package provides the ability to create tar archives as well as perform various other kinds of archive manipulation"
+source = "https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz"
+sha256 = "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+
+[build]
+system = "manual"
+depends = "acl"
+build_commands = [
+	'wget -q -O tar-acl_fix.patch https://www.linuxfromscratch.org/patches/downloads/tar/tar-1.35-acl_fix-1.patch',
+	'patch -Np1 -i ./tar-acl_fix.patch',
+	'FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=$PREFIX',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install',
+	'make -C doc DESTDIR=$DESTDIR install-html docdir=$PREFIX/share/doc/tar-{version}'
+]

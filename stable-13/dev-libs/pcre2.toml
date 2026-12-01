@@ -7,8 +7,39 @@ sha256 = "ebcc25aadf2a51fa1fefa9b8bc9e7a79b3dae86870a0f1152a22e42befd46888"
 
 [build]
 system = "manual"
+multilib_support = true
+depends = "readline,zlib,bzip2"
 build_commands = [
-	"cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr",
-	"cmake --build build -j$RAD_CORES"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32" CXX="g++ -m32"
+    HOST="--host=i686-pc-linux-gnu"
+fi
+./configure --prefix=$PREFIX --libdir=$LIBDIR $HOST     \
+            --docdir=$PREFIX/share/doc/pcre2-{version}  \
+            --enable-unicode                            \
+            --enable-jit                                \
+            --enable-pcre2-16                           \
+            --enable-pcre2-32                           \
+            --enable-pcre2grep-libz                     \
+            --enable-pcre2grep-libbz2                   \
+            --enable-pcre2test-libreadline              \
+            --disable-static
+''',
+'make -j$RAD_CORES'
 ]
-install_command = "DESTDIR=$DESTDIR cmake --install build"
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

@@ -1,0 +1,36 @@
+[package]
+name = "acl"
+version = "2.4.0"
+description = "The Acl package contains utilities to administer Access Control Lists, which are used to define fine-grained discretionary access rights for files and directories"
+source = "https://download.savannah.gnu.org/releases/acl/acl-2.4.0.tar.xz"
+sha256 = "e661131456d2708a01c614a0f400e11d7d1bfaeb6f3e74b75bb980b72f0161a3"
+
+[build]
+system = "manual"
+multilib_support = true
+depends = "attr"
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32"
+    HOST="--host=i686-pc-linux-gnu"
+fi
+./configure --prefix=$PREFIX --libdir=$LIBDIR --libexecdir=$LIBDIR $HOST --disable-static --docdir=$PREFIX/share/doc/acl-{version}
+''',
+'make -j$RAD_CORES'
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

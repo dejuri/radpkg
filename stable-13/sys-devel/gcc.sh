@@ -22,7 +22,6 @@ if [ "$ACTION" = "build" ]; then
     ../configure \
 	LD=ld \
         --prefix=/usr \
-        --libexecdir=/usr/lib \
         --enable-languages=c,c++ \
         --with-system-zlib \
 	--enable-default-pie \
@@ -41,8 +40,11 @@ elif [ "$ACTION" = "install" ]; then
     mkdir $DESTDIR/usr/lib -p
     ln -svr $DESTDIR/usr/bin/cpp $DESTDIR/usr/lib/cpp
     mkdir $DESTDIR/usr/lib/bfd-plugins -p
-    ln -sfv ../../libexec/gcc/$(gcc -dumpmachine)/15.2.0/liblto_plugin.so \
-    $DESTDIR/usr/lib/bfd-plugins/
+    ln -sfv gcc $DESTDIR/usr/bin/cc
+    ln -sfv gcc.1 $DESTDIR/usr/share/man/man1/cc.1
+    LTO=$(find $DESTDIR/usr/libexec/gcc -name liblto_plugin.so | head -n1)
+    [ -n "$LTO" ] || { echo "liblto_plugin.so not found"; exit 1; }
+    ln -sfvr "$LTO" $DESTDIR/usr/lib/bfd-plugins/
     mkdir $DESTDIR/usr/share/gdb/auto-load/usr/lib -p
     mv -v $DESTDIR/usr/lib/*gdb.py $DESTDIR/usr/share/gdb/auto-load/usr/lib
 fi

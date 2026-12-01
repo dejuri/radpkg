@@ -1,0 +1,40 @@
+[package]
+name = "libxcrypt"
+version = "4.5.2"
+description = "The Libxcrypt package contains a modern library for one-way hashing of passwords"
+source = "https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz"
+sha256 = "71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071"
+
+[build]
+system = "manual"
+multilib_support = true
+build_commands = [
+	'if [ "$IS_M32" != 1 ]; then sed -i "/strchr/s/const//" lib/crypt-sm3-yescrypt.c lib/crypt-gost-yescrypt.c; fi',
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32"
+    ./configure --prefix=$PREFIX --host=i686-pc-linux-gnu --libdir=$LIBDIR \
+                --enable-hashes=strong,glibc --enable-obsolete-api=glibc \
+                --disable-static --disable-failure-tokens
+else
+    ./configure --prefix=$PREFIX --enable-hashes=strong,glibc --enable-obsolete-api=no \
+                --disable-static --disable-failure-tokens
+fi
+''',
+'make -j$RAD_CORES'
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    mkdir -p $DESTDIR$LIBDIR
+    cp -av .libs/libcrypt.so* $DESTDIR$LIBDIR/
+    make DESTDIR=$DESTDIR install-pkgconfigDATA
+    ln -svf libxcrypt.pc $DESTDIR$LIBDIR/pkgconfig/libcrypt.pc
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

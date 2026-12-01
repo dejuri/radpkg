@@ -1,0 +1,15 @@
+[package]
+name = "man-pages"
+version = "6.20"
+description = "The Man-pages package contains over 2,400 man pages"
+source = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.20.tar.xz"
+sha256 = "180f0d16a2142dd9671760ac0afeadcc25e861f695eb420293e1206a87ca083f"
+
+[build]
+system = "manual"
+build_commands = [
+	'rm -fv man3/crypt*'
+]
+install_commands = [
+	'make -R GIT=false prefix=$PREFIX DESTDIR=$DESTDIR install'
+]

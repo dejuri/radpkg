@@ -7,20 +7,44 @@ sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
 
 [build]
 system = "manual"
+multilib_support = true
 build_commands = [
-	"sed -i 's@\\(ln -s -f \\)$(PREFIX)/bin/@\\1@' Makefile",
-	"make -f Makefile-libbz2_so",
-	"make clean",
-	"make -j$RAD_CORES"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make clean
+    make -f Makefile-libbz2_so clean
+    sed -e "s/^CC=.*/CC=gcc -m32/" -i Makefile Makefile-libbz2_so
+    make -f Makefile-libbz2_so
+else
+    wget -q -O bzip2-1.0.8-install_docs-1.patch https://www.linuxfromscratch.org/patches/downloads/bzip2/bzip2-1.0.8-install_docs-1.patch
+    patch -Np1 -i ./bzip2-1.0.8-install_docs-1.patch
+    sed -i 's@\(ln -s -f \)$(PREFIX)/bin/@\1@' Makefile
+    sed -i "s@(PREFIX)/man@(PREFIX)/share/man@g" Makefile
+    make -f Makefile-libbz2_so
+    make clean
+    make -j$RAD_CORES
+fi
+'''
 ]
 install_commands = [
-	"make PREFIX=$PREFIX DESTDIR=$DESTDIR install",
-	"mkdir $DESTDIR$PREFIX/lib $DESTDIR$PREFIX/bin -p",
-	"cp -av libbz2.so.* $DESTDIR$PREFIX/lib",
-	"ln -sfv libbz2.so.{version} $DESTDIR$PREFIX/lib/libbz2.so",
-	"ln -sfv libbz2.so.{version} $DESTDIR$PREFIX/lib/libbz2.so.1",
-	"cp -v bzip2-shared $DESTDIR$PREFIX/bin/bzip2",
-	"ln -sfv bzip2 $DESTDIR$PREFIX/bin/bzcat",
-	"ln -sfv bzip2 $DESTDIR$PREFIX/bin/bunzip2",
-	"rm -fv $DESTDIR$PREFIX/lib/libbz2.a"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    install -Dm755 libbz2.so.{version} $DESTDIR$LIBDIR/libbz2.so.{version}
+    ln -svf libbz2.so.{version} $DESTDIR$LIBDIR/libbz2.so
+    ln -svf libbz2.so.{version} $DESTDIR$LIBDIR/libbz2.so.1
+    ln -svf libbz2.so.{version} $DESTDIR$LIBDIR/libbz2.so.1.0
+else
+    # this makefile doesn't support destdir
+    make PREFIX=$DESTDIR$PREFIX install
+    cp -av libbz2.so.* $DESTDIR$PREFIX/lib
+    ln -sfv libbz2.so.{version} $DESTDIR$PREFIX/lib/libbz2.so
+    ln -sfv libbz2.so.{version} $DESTDIR$PREFIX/lib/libbz2.so.1
+    cp -v bzip2-shared $DESTDIR$PREFIX/bin/bzip2
+    ln -sfv bzip2 $DESTDIR$PREFIX/bin/bzcat
+    ln -sfv bzip2 $DESTDIR$PREFIX/bin/bunzip2
+    rm -fv $DESTDIR$PREFIX/lib/libbz2.a
+fi
+'''
 ]

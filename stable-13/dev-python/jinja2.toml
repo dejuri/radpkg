@@ -1,0 +1,16 @@
+[package]
+name = "jinja2"
+version = "3.1.6"
+description = "Jinja2 is a Python module that implements a simple pythonic template language"
+source = "https://pypi.org/packages/source/J/Jinja2/jinja2-3.1.6.tar.gz"
+sha256 = "0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d"
+
+[build]
+system = "manual"
+depends = "markupsafe"
+build_commands = [
+	'pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD'
+]
+install_commands = [
+	'pip3 install --no-index --find-links dist --root=$DESTDIR --prefix=$PREFIX Jinja2'
+]

@@ -1,0 +1,16 @@
+[package]
+name = "iana-etc"
+version = "20261106"
+description = "The Iana-Etc package provides data for network services and protocols"
+source = "https://github.com/Mic92/iana-etc/releases/download/20261106/iana-etc-20261106.tar.gz"
+sha256 = "933a46404c521996e94d2374af5d9dfface321c522b6ee710f180326d45a60df"
+
+[build]
+system = "manual"
+build_commands = [
+	'true'
+]
+install_commands = [
+	'mkdir -p $DESTDIR/etc',
+	'cp -v services protocols $DESTDIR/etc'
+]

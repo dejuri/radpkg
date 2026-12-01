@@ -1,0 +1,17 @@
+[package]
+name = "groff"
+version = "1.25.0"
+description = "The Groff package contains programs for processing and formatting text and images"
+source = "https://ftpmirror.gnu.org/groff/groff-1.25.0.tar.gz"
+sha256 = "24d103a07eb79e418963bce206c8771b649871f83bda2fd4c2e65529c1c56921"
+
+[build]
+system = "manual"
+depends = "perl"
+build_commands = [
+	'PAGE=A4 ./configure --prefix=$PREFIX',
+	'make -j1'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install'
+]

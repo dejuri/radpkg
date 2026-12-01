@@ -7,6 +7,29 @@ sha256 = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
 
 [build]
 system = "manual"
+multilib_support = true
 depends = "make"
-build_commands = "make BUILD_STATIC=no PREFIX=$PREFIX -j$RAD_CORES"
-install_command = "make BUILD_STATIC=no DESTDIR=$DESTDIR PREFIX=$PREFIX install"
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make clean
+    CC="gcc -m32" make BUILD_STATIC=no -C lib -j$RAD_CORES
+else
+    make BUILD_STATIC=no PREFIX=$PREFIX -j$RAD_CORES
+fi
+'''
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make BUILD_STATIC=no PREFIX=$PREFIX LIBDIR=$LIBDIR DESTDIR=$PWD/m32 -C lib install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32
+else
+    make BUILD_STATIC=no DESTDIR=$DESTDIR PREFIX=$PREFIX install
+fi
+'''
+]

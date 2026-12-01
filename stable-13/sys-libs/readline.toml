@@ -1,0 +1,49 @@
+[package]
+name = "readline"
+version = "8.3"
+description = "The Readline package is a set of libraries that offer command-line editing and history capabilities"
+source = "https://ftpmirror.gnu.org/readline/readline-8.3.tar.gz"
+sha256 = "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
+
+[build]
+system = "manual"
+multilib_support = true
+depends = "ncurses"
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" != 1 ]; then
+    sed -i '/MV.*old/d' Makefile.in
+    sed -i '/{OLDSUFF}/c:' support/shlib-install
+    sed -i 's/-Wl,-rpath,[^ ]*//' support/shobj-conf
+    sed -e '270a\
+     else\
+       chars_avail = 1;' \
+        -e '288i\   result = -1;' \
+        -i.orig input.c
+fi
+''',
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32"
+    HOST="--host=i686-pc-linux-gnu"
+fi
+./configure --prefix=$PREFIX --libdir=$LIBDIR $HOST --disable-static --with-curses
+''',
+'make -j$RAD_CORES SHLIB_LIBS="-lncursesw"'
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

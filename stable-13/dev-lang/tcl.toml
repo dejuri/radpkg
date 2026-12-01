@@ -1,0 +1,45 @@
+[package]
+name = "tcl"
+version = "8.6.18"
+description = "The Tcl package contains the Tool Command Language, a robust general-purpose scripting language"
+source = "https://downloads.sourceforge.net/tcl/tcl8.6.18-src.tar.gz"
+sha256 = "c7664609153804e1b6f5ff521cf961d7044fdf4155d6962e70d8ee48aabae2fb"
+
+[build]
+system = "manual"
+build_commands = [
+'''
+set -e
+SRCDIR=$(pwd)
+cd unix
+./configure --prefix=$PREFIX --mandir=$PREFIX/share/man --disable-rpath
+make -j$RAD_CORES
+
+sed -e "s|$SRCDIR/unix|$PREFIX/lib|" \
+    -e "s|$SRCDIR|$PREFIX/include|"  \
+    -i tclConfig.sh
+
+sed -e "s|$SRCDIR/unix/pkgs/tdbc1.1.13|$PREFIX/lib/tdbc1.1.13|" \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13/generic|$PREFIX/include|"     \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13/library|$PREFIX/lib/tcl8.6|"  \
+    -e "s|$SRCDIR/pkgs/tdbc1.1.13|$PREFIX/include|"             \
+    -i pkgs/tdbc1.1.13/tdbcConfig.sh
+
+sed -e "s|$SRCDIR/unix/pkgs/itcl4.3.7|$PREFIX/lib/itcl4.3.7|" \
+    -e "s|$SRCDIR/pkgs/itcl4.3.7/generic|$PREFIX/include|"    \
+    -e "s|$SRCDIR/pkgs/itcl4.3.7|$PREFIX/include|"            \
+    -i pkgs/itcl4.3.7/itclConfig.sh
+'''
+]
+install_commands = [
+'''
+set -e
+cd unix
+make DESTDIR=$DESTDIR install
+chmod 644 $DESTDIR$PREFIX/lib/libtclstub8.6.a
+chmod -v u+w $DESTDIR$PREFIX/lib/libtcl8.6.so
+make DESTDIR=$DESTDIR install-private-headers
+ln -sfv tclsh8.6 $DESTDIR$PREFIX/bin/tclsh
+mv -v $DESTDIR$PREFIX/share/man/man3/Thread.3 $DESTDIR$PREFIX/share/man/man3/Tcl_Thread.3
+'''
+]

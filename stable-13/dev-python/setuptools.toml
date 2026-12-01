@@ -1,0 +1,16 @@
+[package]
+name = "setuptools"
+version = "84.2.1"
+description = "Setuptools is a tool used to download, build, install, upgrade, and uninstall Python packages"
+source = "https://pypi.org/packages/source/s/setuptools/setuptools-84.2.1.tar.gz"
+sha256 = "3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"
+
+[build]
+system = "manual"
+depends = "wheel"
+build_commands = [
+	'pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD'
+]
+install_commands = [
+	'pip3 install --no-index --find-links dist --root=$DESTDIR --prefix=$PREFIX setuptools'
+]

@@ -1,0 +1,18 @@
+[package]
+name = "bash"
+version = "5.3"
+description = "The Bash package contains the Bourne-Again Shell"
+source = "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz"
+sha256 = "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba"
+
+[build]
+system = "manual"
+depends = "readline,ncurses"
+build_commands = [
+	'./configure --prefix=$PREFIX --without-bash-malloc --with-installed-readline --docdir=$PREFIX/share/doc/bash-{version}',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install',
+	'ln -sfv bash $DESTDIR$PREFIX/bin/sh'
+]

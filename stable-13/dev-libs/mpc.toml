@@ -1,0 +1,17 @@
+[package]
+name = "mpc"
+version = "1.4.1"
+description = "The MPC package contains a library for the arithmetic of complex numbers with arbitrarily high precision and correct rounding of the result"
+source = "https://ftpmirror.gnu.org/mpc/mpc-1.4.1.tar.xz"
+sha256 = "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931"
+
+[build]
+system = "manual"
+depends = "mpfr"
+build_commands = [
+	'./configure --prefix=$PREFIX --disable-static --docdir=$PREFIX/share/doc/mpc-{version}',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install'
+]

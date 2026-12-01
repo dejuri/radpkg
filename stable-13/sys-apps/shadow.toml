@@ -1,0 +1,38 @@
+[package]
+name = "shadow"
+version = "4.20.3"
+description = "The Shadow package contains programs for handling passwords in a secure way"
+source = "https://github.com/shadow-maint/shadow/releases/download/4.20.3/shadow-4.20.3.tar.xz"
+sha256 = "623be9429f64fa2165bfc5957c6a642ec309c5cf23c0d53855c99f7591922297"
+
+[build]
+system = "manual"
+depends = "acl,libcap,libxcrypt"
+build_commands = [
+'''
+set -e
+find man -name Makefile.in -exec sed -i 's/getspnam\.3 / /' {} \;
+find man -name Makefile.in -exec sed -i 's/passwd\.5 / /'   {} \;
+
+sed -e 's:#ENCRYPT_METHOD SHA512:ENCRYPT_METHOD YESCRYPT:' \
+    -e 's:/var/spool/mail:/var/mail:'                      \
+    -e '/PATH=/{s@/sbin:@@;s@/bin:@@}'                     \
+    -i etc/login.defs
+
+touch /usr/bin/passwd
+./configure --sysconfdir=/etc --disable-static --with-bcrypt --with-yescrypt \
+            --without-libbsd --disable-logind --with-group-name-max-length=32
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR exec_prefix=$PREFIX install',
+	'make DESTDIR=$DESTDIR -C man install-man'
+]
+post_install = [
+	'pwconv',
+	'grpconv',
+	'mkdir -p /etc/default',
+	'[ -f /etc/default/useradd ] || useradd -D --gid 999',
+	'touch /etc/subuid /etc/subgid'
+]

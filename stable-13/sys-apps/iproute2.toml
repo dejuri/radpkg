@@ -1,0 +1,18 @@
+[package]
+name = "iproute2"
+version = "7.3.0"
+description = "The IPRoute2 package contains programs for basic and advanced IPV4-based networking"
+source = "https://www.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.3.0.tar.xz"
+sha256 = "5c1789d290bba048a6135ed1ab81b0402dd0fb528d1f1421765c42b1fc3d6289"
+
+[build]
+system = "manual"
+build_commands = [
+	'sed -i /ARPD/d Makefile',
+	'rm -fv man/man8/arpd.8',
+	'make NETNS_RUN_DIR=/run/netns -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR SBINDIR=$PREFIX/sbin install',
+	'install -vDm644 COPYING README* -t $DESTDIR$PREFIX/share/doc/iproute2-{version}'
+]

@@ -7,11 +7,31 @@ sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
 
 [build]
 system = "manual"
+multilib_support = true
 depends = "make"
 build_commands = [
-	"make prefix=$PREFIX -j$RAD_CORES"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make clean
+    CC="gcc -m32" make prefix=$PREFIX libdir=$LIBDIR LIBDIR=$LIBDIR -j$RAD_CORES
+else
+    make prefix=$PREFIX -j$RAD_CORES
+fi
+'''
 ]
 install_commands = [
-	"make DESTDIR=$DESTDIR prefix=$PREFIX install",
-	"rm -v $DESTDIR$PREFIX/lib/libzstd.a"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make prefix=$PREFIX libdir=$LIBDIR LIBDIR=$LIBDIR DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    sed -e "/^libdir/s/lib$/lib32/" -i $DESTDIR$LIBDIR/pkgconfig/libzstd.pc
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR prefix=$PREFIX install
+    rm -v $DESTDIR$PREFIX/lib/libzstd.a
+fi
+'''
 ]

@@ -1,0 +1,42 @@
+[package]
+name = "libelf"
+version = "0.197"
+description = "Libelf is a library for handling ELF files (built from the elfutils sources, libelf only; conflicts with a full dev-libs/elfutils)"
+source = "https://sourceware.org/ftp/elfutils/0.197/elfutils-0.197.tar.bz2"
+sha256 = "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904"
+
+[build]
+system = "manual"
+multilib_support = true
+depends = "zlib"
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32" CXX="g++ -m32"
+    HOST="--host=i686-pc-linux-gnu"
+fi
+./configure --prefix=$PREFIX --libdir=$LIBDIR $HOST --disable-debuginfod --enable-libdebuginfod=dummy
+# only libelf is needed
+make -C lib -j$RAD_CORES
+make -C libelf -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image -C libelf install
+    install -vDm644 config/libelf.pc m32-image$LIBDIR/pkgconfig/libelf.pc
+    rm -vf m32-image$LIBDIR/libelf.a
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR -C libelf install
+    install -vDm644 config/libelf.pc $DESTDIR$PREFIX/lib/pkgconfig/libelf.pc
+    rm -f $DESTDIR$PREFIX/lib/libelf.a
+fi
+'''
+]

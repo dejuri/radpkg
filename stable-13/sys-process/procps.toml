@@ -1,0 +1,17 @@
+[package]
+name = "procps"
+version = "4.0.7"
+description = "The Procps-ng package contains programs for monitoring processes"
+source = "https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.7.tar.xz"
+sha256 = "a43940646285b3d1a31f7a5a8a464050215431a9afb0ac36285ea1a78cfed278"
+
+[build]
+system = "manual"
+depends = "ncurses"
+build_commands = [
+	'./configure --prefix=$PREFIX --docdir=$PREFIX/share/doc/procps-ng-{version} --disable-static --disable-kill --enable-watch8bit',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install'
+]

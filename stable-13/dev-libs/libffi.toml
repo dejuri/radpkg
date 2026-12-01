@@ -2,15 +2,36 @@
 name = "libffi"
 version = "3.8.0"
 description = "A portable foreign-function interface library"
-source = "https://github.com/libffi/libffi/archive/refs/tags/v3.8.0.tar.gz"
-sha256 = "bf40d752d8f5fd4505bcd1c7d4208ea87fd12c91f087e359651c776748352dc0"
+source = "https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz"
+sha256 = "7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4"
 
 [build]
 system = "manual"
+multilib_support = true
 build_commands = [
-	"./autogen.sh",
-	"./configure --prefix=/usr",
-	"make -j$RAD_CORES"
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32" CXX="g++ -m32"
+    ./configure --prefix=$PREFIX --libdir=$LIBDIR --host=i686-pc-linux-gnu \
+                --disable-static --with-gcc-arch=i686
+else
+    ./configure --prefix=$PREFIX --disable-static --with-gcc-arch=native
+fi
+''',
+'make -j$RAD_CORES'
 ]
-install_command = "make DESTDIR=$DESTDIR install"
-depends = "make"
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

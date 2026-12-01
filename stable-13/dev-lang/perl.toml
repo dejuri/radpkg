@@ -1,0 +1,41 @@
+[package]
+name = "perl"
+version = "5.44.0"
+description = "The Perl package contains the Practical Extraction and Report Language"
+source = "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"
+sha256 = "505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91"
+
+[build]
+system = "manual"
+depends = "zlib,bzip2,less"
+build_commands = [
+'''
+set -e
+export BUILD_ZLIB=False
+export BUILD_BZIP2=0
+PV=$(echo {version} | cut -d. -f1,2)
+sh Configure -des \
+            -D prefix=$PREFIX \
+            -D vendorprefix=$PREFIX \
+            -D privlib=$PREFIX/lib/perl5/$PV/core_perl \
+            -D archlib=$PREFIX/lib/perl5/$PV/core_perl \
+            -D sitelib=$PREFIX/lib/perl5/$PV/site_perl \
+            -D sitearch=$PREFIX/lib/perl5/$PV/site_perl \
+            -D vendorlib=$PREFIX/lib/perl5/$PV/vendor_perl \
+            -D vendorarch=$PREFIX/lib/perl5/$PV/vendor_perl \
+            -D man1dir=$PREFIX/share/man/man1 \
+            -D man3dir=$PREFIX/share/man/man3 \
+            -D pager="$PREFIX/bin/less -isR" \
+            -D useshrplib \
+            -D usethreads
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+export BUILD_ZLIB=False
+export BUILD_BZIP2=0
+make DESTDIR=$DESTDIR install
+'''
+]

@@ -1,0 +1,18 @@
+[package]
+name = "gawk"
+version = "5.4.1"
+description = "The Gawk package contains programs for manipulating text files"
+source = "https://ftpmirror.gnu.org/gawk/gawk-5.4.1.tar.xz"
+sha256 = "07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37"
+
+[build]
+system = "manual"
+build_commands = [
+	"sed -i 's/extras//' Makefile.in",
+	'./configure --prefix=$PREFIX',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install',
+	'ln -sfv gawk.1 $DESTDIR$PREFIX/share/man/man1/awk.1'
+]

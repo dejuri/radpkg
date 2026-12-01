@@ -1,0 +1,35 @@
+[package]
+name = "gdbm"
+version = "1.26"
+description = "The GDBM package contains the GNU Database Manager"
+source = "https://ftpmirror.gnu.org/gdbm/gdbm-1.26.tar.gz"
+sha256 = "6a24504a14de4a744103dcb936be976df6fbe88ccff26065e54c1c47946f4a5e"
+
+[build]
+system = "manual"
+multilib_support = true
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    export CC="gcc -m32" CXX="g++ -m32"
+    HOST="--host=i686-pc-linux-gnu"
+fi
+./configure --prefix=$PREFIX --libdir=$LIBDIR $HOST --disable-static --enable-libgdbm-compat
+''',
+'make -j$RAD_CORES'
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

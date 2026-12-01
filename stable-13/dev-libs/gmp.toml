@@ -1,0 +1,43 @@
+[package]
+name = "gmp"
+version = "6.3.0"
+description = "The GMP package contains math libraries. These have useful functions for arbitrary precision arithmetic"
+source = "https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz"
+sha256 = "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+
+[build]
+system = "manual"
+multilib_support = true
+build_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make distclean
+    cp -v configfsf.guess config.guess
+    cp -v configfsf.sub config.sub
+    M32FLAGS="-m32 -O2 -pedantic -fomit-frame-pointer -mtune=generic -march=i686"
+    CFLAGS="$M32FLAGS" CXXFLAGS="$M32FLAGS" ABI=32 PKG_CONFIG_PATH=$LIBDIR/pkgconfig \
+    ./configure --prefix=$PREFIX --host=i686-pc-linux-gnu --disable-static --enable-cxx \
+                --libdir=$LIBDIR --includedir=$PREFIX/include/m32/gmp
+    sed -i 's/$(exec_prefix)\/include/$\(includedir\)/' Makefile
+else
+    sed -i '/long long t1;/,+1s/()/(...)/' configure
+    ./configure --prefix=$PREFIX --enable-cxx --disable-static --docdir=$PREFIX/share/doc/gmp-{version}
+fi
+''',
+'make -j$RAD_CORES'
+]
+install_commands = [
+'''
+set -e
+if [ "$IS_M32" = 1 ]; then
+    make DESTDIR=$PWD/m32-image install
+    mkdir -p $DESTDIR$LIBDIR $DESTDIR$PREFIX/include/m32
+    cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
+    cp -a m32-image$PREFIX/include/m32/. $DESTDIR$PREFIX/include/m32/
+    rm -rf m32-image
+else
+    make DESTDIR=$DESTDIR install
+fi
+'''
+]

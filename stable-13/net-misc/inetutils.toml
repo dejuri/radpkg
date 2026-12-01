@@ -1,0 +1,30 @@
+[package]
+name = "inetutils"
+version = "2.8"
+description = "The Inetutils package contains programs for basic networking"
+source = "https://ftpmirror.gnu.org/inetutils/inetutils-2.8.tar.gz"
+sha256 = "57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5"
+
+[build]
+system = "manual"
+build_commands = [
+	"sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c",
+'''
+./configure --prefix=$PREFIX \
+            --bindir=$PREFIX/bin \
+            --localstatedir=/var \
+            --disable-logger \
+            --disable-whois \
+            --disable-rcp \
+            --disable-rexec \
+            --disable-rlogin \
+            --disable-rsh \
+            --disable-servers
+''',
+	'make -j$RAD_CORES'
+]
+install_commands = [
+	'make DESTDIR=$DESTDIR install',
+	'mkdir -p $DESTDIR$PREFIX/sbin',
+	'mv -v $DESTDIR$PREFIX/bin/ifconfig $DESTDIR$PREFIX/sbin/ifconfig'
+]
