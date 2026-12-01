@@ -3,7 +3,7 @@ name = "e2fsprogs"
 version = "1.47.4"
 description = "The E2fsprogs package contains the utilities for handling the ext2 file system. It also supports the ext3 and ext4 journaling file systems"
 source = "https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz"
-sha256 = "bf5442fd6277b00416c33c0955c7dac94e8c0e570b5bd353f307b51a3eded442"
+sha256 = "2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da"
 
 [build]
 system = "manual"
