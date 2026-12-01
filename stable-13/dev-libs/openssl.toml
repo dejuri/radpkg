@@ -32,7 +32,6 @@ if [ "$IS_M32" = 1 ]; then
     cp -a m32-image$LIBDIR/. $DESTDIR$LIBDIR/
     rm -rf m32-image
 else
-    # empty INSTALL_LIBS: no static libraries
     make DESTDIR=$DESTDIR INSTALL_LIBS= MANSUFFIX=ssl install
     mv -v $DESTDIR$PREFIX/share/doc/openssl $DESTDIR$PREFIX/share/doc/openssl-{version}
     cp -vfr doc/* $DESTDIR$PREFIX/share/doc/openssl-{version}

@@ -18,7 +18,6 @@ set -e
 make DESTDIR=$DESTDIR install
 install -vd $DESTDIR$PREFIX/share/doc/isl-{version}
 install -m644 doc/CodingStyle doc/manual.pdf doc/SubmittingPatches doc/user.pod $DESTDIR$PREFIX/share/doc/isl-{version}
-# move a misplaced file
 mkdir -pv $DESTDIR$PREFIX/share/gdb/auto-load$PREFIX/lib
 mv -v $DESTDIR$PREFIX/lib/libisl*gdb.py $DESTDIR$PREFIX/share/gdb/auto-load$PREFIX/lib
 '''

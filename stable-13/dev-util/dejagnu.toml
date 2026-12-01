@@ -11,7 +11,6 @@ depends = "expect,texinfo"
 build_commands = [
 '''
 set -e
-# upstream recommends a dedicated build directory
 mkdir -p build
 cd build
 ../configure --prefix=$PREFIX

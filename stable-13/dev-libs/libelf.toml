@@ -18,7 +18,6 @@ if [ "$IS_M32" = 1 ]; then
     HOST="--host=i686-pc-linux-gnu"
 fi
 ./configure --prefix=$PREFIX --libdir=$LIBDIR $HOST --disable-debuginfod --enable-libdebuginfod=dummy
-# only libelf is needed
 make -C lib -j$RAD_CORES
 make -C libelf -j$RAD_CORES
 '''
