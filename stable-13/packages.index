@@ -2,6 +2,7 @@ app-accessibility/at-spi2-core
 app-admin/doas
 app-admin/sysklogd
 app-arch/bzip2
+app-arch/cabextract
 app-arch/gzip
 app-arch/lz4
 app-arch/tar
@@ -84,6 +85,7 @@ dev-libs/libgpg-error
 dev-libs/libgudev
 dev-libs/libinput
 dev-libs/libjuice
+dev-libs/libmspack
 dev-libs/libpipeline
 dev-libs/libsass
 dev-libs/libsigc++
@@ -157,6 +159,7 @@ gui-libs/gtk3
 gui-libs/gtk4
 gui-libs/libadwaita
 gui-libs/libdecor
+gui-libs/wlroots
 gui-misc/ly
 gui-misc/niri-scratchpad
 gui-wm/labwc

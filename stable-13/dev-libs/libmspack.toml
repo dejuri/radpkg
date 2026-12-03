@@ -1,0 +1,20 @@
+# package deps lacks gnuconfig
+[package]
+name = "libmspack"
+version = "1.12"
+description = "A library for some loosely related Microsoft compression formats, CAB, CHM, HLP, LIT, KWAJ and SZDD"
+source = "https://github.com/kyz/libmspack/archive/refs/tags/v1.12.tar.gz"
+sha256 = "e9941cbfdab991af2afdd16ac746d3e194012838d81c80ce14d6a61bc69f78ce"
+
+[build]
+system = "manual"
+depends = "autoconf,automake,libtool,git"
+build_commands = [
+'''
+cd libmspack
+./autogen.sh
+./configure --prefix=$PREFIX
+make -j$RAD_CORES
+'''
+]
+install_command = "make -C libmspack DESTDIR=$DESTDIR install"

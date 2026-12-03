@@ -1,0 +1,24 @@
+[package]
+name = "wlroots"
+versions = [
+	"0.18.2",
+	"0.19.0",
+	"0.19.1",
+	"0.19.2",
+	"0.20.2"
+]
+description = "wlroots is a Wayland compositor library, the backbone of most Wayland compositors. Compositors that use a different base may have used this package in the beginning of the compositor's history for providing most of the work"
+sources = [
+	"https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.18.2/wlroots-0.18.2.tar.gz",
+	"https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.0/wlroots-0.19.0.tar.gz",
+	"https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.1/wlroots-0.19.1.tar.gz",
+	"https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.2/wlroots-0.19.2.tar.gz",
+	"https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.tar.bz2"
+]
+
+[build]
+system = "meson"
+depends = "x11-libs/libdrm,x11-libs/libxkbcommon,x11-libs/pixman,dev-libs/wayland,dev-libs/wayland-protocols,sys-auth/seatd"
+configure_args = [
+	"--wrap-mode=nofallback"
+]

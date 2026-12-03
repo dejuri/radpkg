@@ -1,0 +1,18 @@
+# package dependencies lacks gnuconfig and pkgconfig
+[package]
+name = "cabextract"
+version = "1.12"
+source = "https://www.cabextract.org.uk/cabextract-1.12.tar.gz"
+sha256 = "8f39ad5f9c076b9c62c67dea4f8649e75dcc16899a2d8122ca32ba68262cb713"
+description = "cabextract is Free Software for extracting Microsoft cabinet files, also called .CAB files. It is distributed under the GNU GPL license and is based on the portable LGPL libmspack library"
+
+[build]
+system = "manual"
+depends = "dev-build/autoconf,dev-build/automake,dev-build/libtool,dev-lang/perl,dev-libs/libmspack,dev-vcs/git,sys-devel/gettext"
+build_commands = [
+'''
+./configure --prefix=$PREFIX
+make -j$RAD_CORES
+'''
+]
+install_command = "make DESTDIR=$DESTDIR install"
