@@ -8,4 +8,4 @@ sha256 = "fb81576bb22649178e6c31eff041acb5ba60e408d39b01df483f39d304c95009"
 [build]
 system = "make"
 depends = ""
-configure_args = ""
+post_install = "ldconfig"
