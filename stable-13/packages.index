@@ -33,6 +33,7 @@ app-text/xmlto
 dev-build/autoconf
 dev-build/automake
 dev-build/cmake
+dev-build/just
 dev-build/libtool
 dev-build/make
 dev-build/make-ca
