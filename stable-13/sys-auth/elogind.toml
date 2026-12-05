@@ -1,0 +1,90 @@
+[package]
+name = "elogind"
+version = "257.16"
+description = "elogind is the systemd project's logind, extracted to be a standalone daemon. It integrates with Linux-PAM to track all the users logged in to a system, and whether they are logged in graphically, on the console, or remotely"
+source = "https://github.com/elogind/elogind/archive/v257.16/elogind-257.16.tar.gz"
+sha256 = "3c8146409bfb9daa77f272212c2b0bf0ae727c782ec87ece0d2d25e0e5bf5f4c"
+
+[build]
+system = "manual"
+depends = "meson,ninja,pam,dbus,libcap,gperf,util-linux,udev"
+build_commands = [
+'''
+set -e
+sed 's/Parser()/Parser(resolve_entities=True)/' -i tools/xml_helper.py
+mkdir -p build
+cd build
+rm -rf ./*
+meson setup .. \
+      --prefix=$PREFIX \
+      --buildtype=release \
+      -D man=false \
+      -D docdir=$PREFIX/share/doc/elogind-{version} \
+      -D cgroup-controller=elogind \
+      -D dev-kvm-mode=0660 \
+      -D dbuspolicydir=/etc/dbus-1/system.d
+ninja -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+cd build
+DESTDIR=$DESTDIR ninja install
+ln -sfv libelogind.pc $DESTDIR$PREFIX/lib/pkgconfig/libsystemd.pc
+ln -sfvn elogind $DESTDIR$PREFIX/include/systemd
+'''
+]
+post_install = [
+'''
+for opt in CONFIG_CGROUPS CONFIG_INOTIFY_USER CONFIG_TMPFS CONFIG_TMPFS_POSIX_ACL CONFIG_AUDIT; do
+    for cfg in /proc/config.gz /boot/config-$(uname -r) /usr/src/linux/.config; do
+        [ -r "$cfg" ] || continue
+        zcat -f "$cfg" | grep -q "^$opt=y" || echo "[elogind] warning: $opt is not enabled in the kernel"
+        break
+    done
+done
+true
+''',
+'''
+if [ -f /etc/elogind/logind.conf ] && ! grep -q '^KillUserProcesses=' /etc/elogind/logind.conf; then
+    sed -e '/\[Login\]/a KillUserProcesses=no' -i /etc/elogind/logind.conf
+fi
+
+if [ -f /etc/pam.d/system-session ] && ! grep -q pam_elogind.so /etc/pam.d/system-session; then
+    cat >> /etc/pam.d/system-session << "EOF"
+# Begin elogind addition
+
+session  required    pam_loginuid.so
+session  optional    pam_elogind.so
+
+# End elogind addition
+EOF
+fi
+
+[ -f /etc/pam.d/elogind-user ] || cat > /etc/pam.d/elogind-user << "EOF"
+# Begin /etc/pam.d/elogind-user
+
+account  required    pam_access.so
+account  include     system-account
+
+session  required    pam_env.so
+session  required    pam_limits.so
+session  required    pam_unix.so
+session  required    pam_loginuid.so
+session  optional    pam_keyinit.so force revoke
+session  optional    pam_elogind.so
+
+auth     required    pam_deny.so
+password required    pam_deny.so
+
+# End /etc/pam.d/elogind-user
+EOF
+
+if [ -f /etc/nsswitch.conf ] && ! grep -q elogind /etc/nsswitch.conf; then
+    sed -i -E '/^(passwd|group|shadow):/{s/ systemd//;s/$/ elogind/}' /etc/nsswitch.conf
+fi
+true
+''',
+"ldconfig"
+]

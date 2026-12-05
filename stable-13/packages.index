@@ -44,6 +44,7 @@ dev-cpp/cli11
 dev-cpp/cpptrace
 dev-cpp/glibmm
 dev-cpp/nlohmann_json
+dev-cpp/tomlplusplus
 dev-db/sqlite
 dev-debug/gdb
 dev-java/openjdk
@@ -251,6 +252,7 @@ sys-apps/xdg-desktop-portal
 sys-apps/xdg-desktop-portal-gnome
 sys-apps/xdg-desktop-portal-gtk
 sys-apps/xdg-desktop-portal-wlr
+sys-auth/elogind
 sys-auth/polkit
 sys-auth/seatd
 sys-boot/grub
@@ -280,6 +282,7 @@ sys-libs/libnvme
 sys-libs/libunwind
 sys-libs/libxcrypt
 sys-libs/ncurses
+sys-libs/pam
 sys-libs/readline
 sys-libs/unibilium
 sys-libs/zlib

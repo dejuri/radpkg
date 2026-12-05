@@ -1,0 +1,93 @@
+[package]
+name = "pam"
+version = "1.7.4"
+description = "The Linux PAM package contains Pluggable Authentication Modules used by the local system administrator to control how application programs authenticate users"
+source = "https://github.com/linux-pam/linux-pam/releases/download/v1.7.4/Linux-PAM-1.7.4.tar.xz"
+sha256 = "c343f85891c6fbdd039599612a63144a4c6ebc1b74cad7cfd1e49315d67c0ab2"
+
+[build]
+system = "manual"
+depends = "meson,ninja,libxcrypt"
+build_commands = [
+'''
+set -e
+mkdir -p build
+cd build
+rm -rf ./*
+meson setup .. --prefix=$PREFIX --buildtype=release -D docdir=$PREFIX/share/doc/Linux-PAM-{version}
+ninja -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+set -e
+cd build
+DESTDIR=$DESTDIR ninja install
+chmod -v 4755 $DESTDIR$PREFIX/sbin/unix_chkpwd
+rm -rf $DESTDIR$PREFIX/lib/systemd
+'''
+]
+post_install = [
+'''
+install -vdm755 /etc/pam.d
+
+[ -f /etc/pam.d/system-account ] || cat > /etc/pam.d/system-account << "EOF"
+# Begin /etc/pam.d/system-account
+
+account   required    pam_unix.so
+
+# End /etc/pam.d/system-account
+EOF
+
+[ -f /etc/pam.d/system-auth ] || cat > /etc/pam.d/system-auth << "EOF"
+# Begin /etc/pam.d/system-auth
+
+auth      required    pam_unix.so
+
+# End /etc/pam.d/system-auth
+EOF
+
+[ -f /etc/pam.d/system-session ] || cat > /etc/pam.d/system-session << "EOF"
+# Begin /etc/pam.d/system-session
+
+session   required    pam_unix.so
+
+# End /etc/pam.d/system-session
+EOF
+
+[ -f /etc/pam.d/system-password ] || cat > /etc/pam.d/system-password << "EOF"
+# Begin /etc/pam.d/system-password
+
+# use yescrypt hash for encryption, use shadow, and try to use any
+# previously defined authentication token (chosen password) set by any
+# prior module.
+password  required    pam_unix.so       yescrypt shadow try_first_pass
+
+# End /etc/pam.d/system-password
+EOF
+
+# restrictive fallback: PAM aware programs without their own file will not run
+[ -f /etc/pam.d/other ] || cat > /etc/pam.d/other << "EOF"
+# Begin /etc/pam.d/other
+
+auth        required        pam_warn.so
+auth        required        pam_deny.so
+account     required        pam_warn.so
+account     required        pam_deny.so
+password    required        pam_warn.so
+password    required        pam_deny.so
+session     required        pam_warn.so
+session     required        pam_deny.so
+
+# End /etc/pam.d/other
+EOF
+''',
+'''
+for cfg in /proc/config.gz /boot/config-$(uname -r) /usr/src/linux/.config; do
+    [ -r "$cfg" ] || continue
+    zcat -f "$cfg" | grep -q '^CONFIG_AUDIT=y' || echo "[pam] warning: CONFIG_AUDIT is not enabled in the kernel, pam_loginuid.so will do nothing"
+    break
+done
+true
+'''
+]

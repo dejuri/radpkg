@@ -5,4 +5,29 @@ description = "A Wayland compositor designed for daily use, with scrolling, dwin
 source = "https://github.com/noctalia-dev/umbriel.git"
 
 [build]
-system = "just"
+system = "manual"
+depends = [
+	"gui-libs/wlroots",
+	"dev-libs/wayland-protocols",
+	"dev-libs/wayland",
+	"x11-libs/libxkbcommon",
+	"dev-libs/libinput",
+	#"dev-libs/libei",
+	"dev-libs/jemalloc",
+	"sys-fs/udev",
+	"x11-libs/pixman",
+	"x11-libs/libdrm",
+	#"media-libs/libdisplay-info",
+	"x11-libs/libxcb",
+	"x11-libs/cairo",
+	"x11-libs/pango",
+	"dev-cpp/tomlplusplus",
+	"dev-cpp/nlohmann_json",
+	"gui-libs/egl-gbm",
+	"sys-apps/xdg-desktop-portal-umbriel"
+]
+build_commands = [
+	"meson setup build --buildtype=release --prefix=$PREFIX",
+	"meson compile -C build"
+]
+install_command = "DESTDIR=$DESTDIR meson install -C build"
