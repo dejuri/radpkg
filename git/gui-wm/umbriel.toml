@@ -1,0 +1,8 @@
+[package]
+name = "umbriel"
+version = "git"
+description = "A Wayland compositor designed for daily use, with scrolling, dwindle, master, and stacking layouts, per-output workspaces, window rules, blur, shadows, and fluid animations"
+source = "https://github.com/noctalia-dev/umbriel.git"
+
+[build]
+system = "just"

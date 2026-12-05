@@ -156,6 +156,8 @@ gnome-base/gsettings-desktop-schemas
 gnome-base/gvfs
 gui-apps/mesa-demos
 gui-apps/quickshell
+gui-libs/egl-gbm
+gui-libs/egl-wayland
 gui-libs/gtk3
 gui-libs/gtk4
 gui-libs/libadwaita
@@ -292,8 +294,6 @@ www-client/helium-bin
 www-client/links
 x11-drivers/nvidia-drivers
 x11-libs/cairo
-x11-libs/egl-gbm
-x11-libs/egl-wayland
 x11-libs/gdk-pixbuf
 x11-libs/libdrm
 x11-libs/libgbm
