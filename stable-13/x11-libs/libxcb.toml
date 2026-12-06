@@ -1,0 +1,16 @@
+[package]
+name = "libxcb"
+version = "1.17.0"
+description = "The libxcb package provides an interface to the X Window System protocol, which replaces the current Xlib interface. Xlib can also use XCB as a transport layer, allowing software to make requests and receive responses with both"
+source = "https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz"
+sha256 = "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55"
+
+[build]
+system = "manual"
+depends = "libXau,xcb-proto"
+build_commands = [
+	"./configure --prefix=$PREFIX --without-doxygen --docdir=$PREFIX/share/doc/libxcb-{version}",
+	"LC_ALL=en_US.UTF-8 make -j$RAD_CORES"
+]
+install_command = "make install"
+post_install = "ldconfig"

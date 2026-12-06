@@ -1,0 +1,11 @@
+[package]
+name = "hwdata"
+version = "0.413"
+description = "The hwdata package contains current PCI and vendor id data"
+source = "https://github.com/vcrhonek/hwdata/archive/v0.413/hwdata-0.413.tar.gz"
+sha256 = "5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350"
+
+[build]
+system = "manual"
+build_commands = "./configure --prefix=$PREFIX --disable-blacklist"
+install_command = "make DESTDIR=$DESTDIR install"

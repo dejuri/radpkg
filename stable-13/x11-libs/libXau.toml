@@ -1,0 +1,11 @@
+[package]
+name = "libXau"
+version = "1.0.12"
+description = "The libXau package contains a library implementing the X11 Authorization Protocol. This is useful for restricting client access to the display"
+source = "https://www.x.org/pub/individual/lib/libXau-1.0.12.tar.xz"
+sha256 = "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb"
+
+[build]
+system = "autotools"
+depends = "x11-base/xorg-proto"
+post_install = "ldconfig"

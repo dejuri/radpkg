@@ -44,6 +44,7 @@ dev-cpp/cli11
 dev-cpp/cpptrace
 dev-cpp/glibmm
 dev-cpp/nlohmann_json
+dev-cpp/sdbus-c++
 dev-cpp/tomlplusplus
 dev-db/sqlite
 dev-debug/gdb
@@ -78,6 +79,7 @@ dev-libs/libbpf
 dev-libs/libbytesize
 dev-libs/libcdio
 dev-libs/libcdio-paranoia
+dev-libs/libei
 dev-libs/libelf
 dev-libs/libevdev
 dev-libs/libffi
@@ -114,6 +116,7 @@ dev-libs/pcre2
 dev-libs/plog
 dev-libs/popt
 dev-libs/simde
+dev-libs/stb
 dev-libs/tree-sitter
 dev-libs/utf8proc
 dev-libs/uthash
@@ -183,6 +186,7 @@ media-libs/gstreamer
 media-libs/harfbuzz
 media-libs/libaom
 media-libs/libass
+media-libs/libdisplay-info
 media-libs/libepoxy
 media-libs/libjpeg-turbo
 media-libs/libplacebo
@@ -235,6 +239,7 @@ sys-apps/findutils
 sys-apps/gawk
 sys-apps/grep
 sys-apps/groff
+sys-apps/hwdata
 sys-apps/iana-etc
 sys-apps/iproute2
 sys-apps/kbd
@@ -295,18 +300,24 @@ sys-process/procps
 sys-process/psmisc
 www-client/helium-bin
 www-client/links
+x11-base/xcb-proto
+x11-base/xorg-proto
 x11-drivers/nvidia-drivers
 x11-libs/cairo
 x11-libs/gdk-pixbuf
+x11-libs/libXau
+x11-libs/libXdmcp
 x11-libs/libdrm
 x11-libs/libgbm
 x11-libs/libglvnd
 x11-libs/libnotify
+x11-libs/libxcb
 x11-libs/libxkbcommon
 x11-libs/nvidia-vaapi
 x11-libs/pango
 x11-libs/pixman
 x11-libs/xorg-libs
+x11-misc/util-macros
 x11-misc/xdg-utils
 x11-misc/xorg-applications
 x11-themes/hicolor-icon-theme

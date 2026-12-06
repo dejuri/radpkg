@@ -1,0 +1,25 @@
+[package]
+name = "sdbus-c++"
+version = "2.3.1"
+description = "The sdbus-c++ package provides a C++ API for D-Bus"
+source = "https://github.com/Kistler-Group/sdbus-cpp/archive/v2.3.1/sdbus-cpp-2.3.1.tar.gz"
+sha256 = "3a289eded586c26d06c1387de72c7bf7c809527a70d51ba6401fe61059b19626"
+
+[build]
+system = "manual"
+depends = "cmake,dbus,doxygen"
+build_commands = [
+'''
+mkdir build
+cd build
+
+cmake -D CMAKE_INSTALL_PREFIX=$PREFIX   \
+      -D CMAKE_BUILD_TYPE=Release    \
+      -D CMAKE_SKIP_INSTALL_RPATH=ON \
+      -D CMAKE_INSTALL_DOCDIR=$PREFIXshare/doc/sdbus-c++-{version} \
+      -G Ninja ..
+
+ninja -j$RAD_CORES
+'''
+]
+install_command = "DESTDIR=$DESTDIR ninja -C build install"

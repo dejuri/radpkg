@@ -1,0 +1,16 @@
+[package]
+name = "xcb-proto"
+version = "1.17.0"
+description = "The xcb-proto package provides the XML-XCB protocol descriptions that libxcb uses to generate the majority of its code and API"
+source = "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz"
+sha256 = "2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c"
+
+[build]
+system = "manual"
+build_commands = [
+	"PYTHON=python3 ./configure --prefix=$PREFIX"
+]
+install_commands = [
+	"make DESTDIR=$DESTDIR install",
+	"rm -f $DESTDIR$PREFIX/lib/pkgconfig/xcb-proto.pc"
+]

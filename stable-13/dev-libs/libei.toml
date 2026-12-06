@@ -1,0 +1,11 @@
+[package]
+name = "libei"
+version = "1.6.0"
+description = "The libei package contains a set of libraries for handling emulated inputs. It is primarily aimed at the Wayland stack"
+source = "https://gitlab.freedesktop.org/libinput/libei/-/archive/1.6.0/libei-1.6.0.tar.bz2"
+sha256 = "5ed6078fa63afd554cc04b1001675615da0ed8fe23b80492ab63403140b5a830"
+
+[build]
+system = "meson"
+depends = "elogind"
+configure_args = "-Dtests=disabled"

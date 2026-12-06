@@ -1,0 +1,22 @@
+[package]
+name = "xorg-proto"
+version = "2026.1"
+description = "The xorgproto package provides the header files required to build the X Window system, and to allow other applications to build against the installed X Window system"
+source = "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz"
+sha256 = "f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290"
+
+[build]
+system = "manual"
+depends = "util-macros"
+build_commands = [
+'''
+mkdir build
+cd build
+meson setup --prefix=$PREFIX ..
+ninja -j$RAD_CORES
+'''
+]
+install_commands = [
+	"DESTDIR=$DESTDIR ninja -C build install",
+	"mv -v $DESTDIR$PREFIX/share/doc/xorgproto $DESTDIR$PREFIX/share/doc/xorgproto-{version}"
+]
