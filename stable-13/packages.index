@@ -272,6 +272,7 @@ sys-devel/patch
 sys-firmware/nvidia-firmware
 sys-fs/cryptsetup
 sys-fs/e2fsprogs
+sys-fs/exfatprogs
 sys-fs/fuse
 sys-fs/lvm2
 sys-fs/udev
