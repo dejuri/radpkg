@@ -1,6 +1,6 @@
 [package]
 name = "nvidia-drivers"
-version = "610.57.04"
+versions = [ "580.196.07", "610.57.04" ]
 description = "nVidia proprietary drivers package"
 unfree = true
 
@@ -37,4 +37,4 @@ install_command = [ "make -C NVIDIA-Linux-x86_64-{version}/kernel-open modules_i
 	"chmod 0755 $DESTDIR$PREFIX/bin/* 2>/dev/null || true"
 ]
 post_install = [ "depmod -a {sys-kernel/linux.version}", "ldconfig" ]
-depends = "linux,vulkan-headers,vulkan-loader,spirv-headers,spirv-tools,glslang,libglvnd,nvidia-firmware"
+depends = "linux,vulkan-headers,vulkan-loader,spirv-headers,spirv-tools,glslang,libglvnd,nvidia-firmware,jansson"

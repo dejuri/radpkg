@@ -171,6 +171,7 @@ gui-misc/ly
 gui-misc/niri-scratchpad
 gui-wm/labwc
 gui-wm/niri
+gui-wm/umbriel
 llvm-core/llvm
 media-gfx/graphviz
 media-gfx/imagemagick
@@ -256,6 +257,7 @@ sys-apps/util-linux
 sys-apps/xdg-desktop-portal
 sys-apps/xdg-desktop-portal-gnome
 sys-apps/xdg-desktop-portal-gtk
+sys-apps/xdg-desktop-portal-umbriel
 sys-apps/xdg-desktop-portal-wlr
 sys-auth/elogind
 sys-auth/polkit

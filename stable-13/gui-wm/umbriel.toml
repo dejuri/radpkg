@@ -1,8 +1,9 @@
 [package]
 name = "umbriel"
-version = "git"
+version = "1.0.0"
 description = "A Wayland compositor designed for daily use, with scrolling, dwindle, master, and stacking layouts, per-output workspaces, window rules, blur, shadows, and fluid animations"
-source = "https://github.com/noctalia-dev/umbriel.git"
+source = "https://github.com/noctalia-dev/umbriel/archive/refs/tags/v1.0.0.tar.gz"
+sha256 = "d10ef32170a990f06137e2b6854f7990cacb3416b5141367c66a8478fa274e05"
 
 [build]
 system = "manual"
@@ -29,14 +30,12 @@ depends = [
 ]
 build_commands = [
 '''
-cd ..
 meson setup build --buildtype=release --prefix=$PREFIX
 meson compile -C build
 '''
 ]
 install_commands = [
 '''
-cd ..
 DESTDIR=$DESTDIR meson install -C build
 '''
 ]

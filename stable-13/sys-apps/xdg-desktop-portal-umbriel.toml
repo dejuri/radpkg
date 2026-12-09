@@ -1,15 +1,15 @@
 [package]
 name = "xdg-desktop-portal-umbriel"
-version = "git"
+version = "1.0.0"
 description = "XDG Desktop Portal for Umbriel"
-source = "https://github.com/noctalia-dev/xdg-desktop-portal-umbriel.git"
+source = "https://github.com/noctalia-dev/xdg-desktop-portal-umbriel/archive/refs/tags/v1.0.0.tar.gz"
+sha256 = "c0ed592a943da0d97f7f018dccb167138bcfcc277a28fac5f499cb48721c8877"
 
 [build]
 system = "manual"
 depends = "sdbus-c++,wayland,wayland-protocols,libdrm,egl-gbm,cairo,tomlplusplus,freetype,fontconfig,pango,harfbuzz,libxkbcommon,glib,nlohmann_json,libei,stb"
 build_commands = [
 '''
-cd ..
 mkdir build
 meson setup build --buildtype=release --prefix=$PREFIX
 meson compile -C build
@@ -17,7 +17,6 @@ meson compile -C build
 ]
 install_command = [
 '''
-cd .. 
 DESTDIR=$DESTDIR meson install -C build
 '''
 ]
