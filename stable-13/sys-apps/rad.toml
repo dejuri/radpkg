@@ -7,3 +7,17 @@ sha256 = "fde63aeee89784eec63d70b73adf400c43df7301301a36cd255de5e1049b5886"
 
 [build]
 system = "cargo"
+depends = [
+	"sys-apps/coreutils",
+	"sys-apps/which",
+	"dev-lang/rust",
+	"dev-build/cmake",
+	"dev-build/meson",
+	"dev-build/ninja",
+	"dev-python/python",
+	"app-arch/tar",
+	# i must write "app-arch/unzip" package
+	"dev-vcs/git",
+	"app-shells/bash"
+	# i must write "net-misc/wget" package
+]

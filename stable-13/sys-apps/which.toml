@@ -1,0 +1,9 @@
+[package]
+name = "which"
+version = "2.26"
+description = "which utility shows the full path of (shell) commands installed in your PATH"
+source = "https://ftpmirror.gnu.org/which/which-2.26.tar.gz"
+sha256 = "758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2"
+
+[build]
+system = "autotools"
