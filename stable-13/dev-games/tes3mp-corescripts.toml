@@ -1,0 +1,17 @@
+[package]
+name = "tes3mp-corescripts"
+version = "0.8.1"
+description = "TES3MP server Lua scripts"
+source = "https://github.com/TES3MP/CoreScripts/archive/6ae0a2a5d16171de3764817a7f8b1067ecde3def.tar.gz"
+sha256 = "2097bb1c04d6bcee84100c122c93b9cc16c17fb963a63b054bd4e37ae2cd728d"
+
+[build]
+system = "manual"
+depends = "games-engines/tes3mp"
+build_commands = [ "true" ]
+install_commands = [
+'''
+mkdir -p $DESTDIR/usr/share/tes3mp/CoreScripts
+cp -r . $DESTDIR/usr/share/tes3mp/CoreScripts/
+'''
+]

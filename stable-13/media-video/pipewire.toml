@@ -1,0 +1,23 @@
+[package]
+name = "pipewire"
+version = "1.6.12"
+description = "The pipewire package contains a server and userspace API to handle multimedia pipelines. This includes a universal API to connect to multimedia devices, as well as sharing multimedia files between applications"
+source = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.bz2"
+sha256 = "21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23"
+
+[build]
+system = "manual"
+depends = "net-wireless/bluez,sys-apps/dbus,media-libs/gstreamer,media-libs/gst-plugins-base,media-sound/pulseaudio,media-libs/sbc,media-libs/v4l-utils"
+build_commands = [
+'''
+  mkdir build
+  cd    build
+
+  meson setup ..
+        --prefix=$PREFIX
+        --buildtype=release
+        -D session-managers="[]"
+  ninja -j$RAD_CORES
+'''
+]
+install_command = "DESTDIR=$DESTDIR ninja -C build install"

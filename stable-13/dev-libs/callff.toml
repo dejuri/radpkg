@@ -1,0 +1,20 @@
+[package]
+name = "callff"
+version = "4aa5a31"
+description = "CallFF: C++ library for calling functions from Lua/scripts (needed by TES3MP)"
+source = "https://github.com/Koncord/CallFF/archive/4aa5a31b7543a8f784852a5a109202b2783e93d9.tar.gz"
+sha256 = "38bbab649fb2c7ca5873f8644135b3d6ebb74685d36d8454c5e9f1088e22c2a6"
+unfree = false
+
+[build]
+system = "manual"
+depends = "dev-build/cmake"
+build_commands = [
+  "mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+  "cd build && make -j$(nproc)"
+]
+install_commands = [
+  "mkdir -p $DESTDIR$PREFIX/include/callff",
+  "cp -r include/. $DESTDIR$PREFIX/include/callff/",
+  "find build -name 'libcallff*.a' -exec cp {} $DESTDIR$PREFIX/lib/ \\;"
+]

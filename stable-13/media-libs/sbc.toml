@@ -1,0 +1,13 @@
+[package]
+name = "sbc"
+version = "2.2"
+description = "The SBC package is a digital audio encoder and decoder used to transfer data to Bluetooth audio output devices like headphones or loudspeakers"
+source = "https://www.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz"
+sha256 = "a1ada76ef35e5af9c2fbd063754dc9e37a8d989417c6eb1ecebb089b1383ae9e"
+
+[build]
+system = "autotools"
+configure_args = [
+  "--disable-static", 
+  "--disable-tester"
+]

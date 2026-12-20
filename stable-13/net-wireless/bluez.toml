@@ -1,0 +1,33 @@
+[package]
+name = "bluez"
+version = "5.88"
+description = "The BlueZ package contains the Bluetooth protocol stack for Linux"
+source = "https://www.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz"
+sha256 = "6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3"
+
+[build]
+system = "manual"
+depends = "sys-apps/dbus,dev-libs/glib,dev-libs/libical"
+build_commands = [
+'''
+  ./configure --prefix=$PREFIX         \
+            --sysconfdir=/etc     \
+            --localstatedir=/var  \
+            --enable-library      \
+            --disable-systemd
+  make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+  mkdir $DESTDIR$PREFIX/sbin/ $DESTDIR/etc/bluetooth -p
+  make DESTDIR=$DESTDIR install
+  ln -svf ../libexec/bluetooth/bluetoothd $DESTDIR$PREFIX/sbin
+  install -v -dm555 $DESTDIR/etc/bluetooth
+  install -v -m644 src/main.conf $DESTDIR/etc/bluetooth/main.conf
+  install -v -dm755 $DESTDIR$PREFIX/share/doc/bluez-{version}
+  install -v -m644 doc/*.txt $DESTDIR$PREFIX/share/doc/bluez-{version}
+  install -m644 ./obexd/src/org.bluez.obex.service $DESTDIR$PREFIX/share/dbus-1/services
+'''
+]
+post_install = "ldconfig"

@@ -1,0 +1,18 @@
+[package]
+name = "speexdsp"
+version = "1.2.1"
+description = "Audio compression format designed for speech -- DSP"
+source = "https://downloads.xiph.org/releases/speex/speexdsp-1.2.1.tar.gz"
+sha256 = "8c777343e4a6399569c72abc38a95b24db56882c83dbdb6c6424a5f4aeb54d3d"
+
+[build]
+system = "manual"
+build_commands = [
+'''
+  ./configure --prefix=$PREFIX    \
+              --disable-static \
+              --docdir=$PREFIX/share/doc/speexdsp-{version} &&
+  make -j$RAD_CORES
+'''
+]
+install_command = "make DESTDIR=$DESTDIR install"

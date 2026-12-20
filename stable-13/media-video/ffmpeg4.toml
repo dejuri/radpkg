@@ -1,0 +1,16 @@
+[package]
+name = "ffmpeg4"
+version = "4.4.5"
+description = "FFmpeg 4.4 LTS installed to /opt/ffmpeg4"
+source = "https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz"
+sha256 = "f9514e0d3515aee5a271283df71636e1d1ff7274b15853bcd84e144be416ab07"
+unfree = false
+
+[build]
+system = "manual"
+depends = "nasm"
+build_commands = [
+  "./configure --prefix=/opt/ffmpeg4 --enable-shared --disable-static --disable-doc --disable-programs --disable-debug",
+  "make -j$RAD_CORES"
+]
+install_commands = [ "make DESTDIR=$DESTDIR install" ]

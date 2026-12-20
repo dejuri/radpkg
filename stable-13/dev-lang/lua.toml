@@ -1,0 +1,57 @@
+[package]
+name = "lua"
+version = "5.4.8"
+description = "Lua is a powerful light-weight programming language designed for extending applications. It is also frequently used as a general-purpose, stand-alone language. Lua is implemented as a small library of C functions, written in ANSI C, and compiles unmodified in all known platforms"
+source = "https://www.lua.org/ftp/lua-5.4.8.tar.gz"
+sha256 = "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae"
+
+[build]
+system = "manual"
+build_commands = [
+'''
+set -e
+wget https://www.linuxfromscratch.org/patches/blfs/13.1/lua-{version}-shared_library-1.patch
+
+cat > lua.pc << "EOF"
+V=5.4
+R={version}
+prefix=@PREFIX@
+INSTALL_BIN=${prefix}/bin
+INSTALL_INC=${prefix}/include
+INSTALL_LIB=${prefix}/lib
+INSTALL_MAN=${prefix}/share/man/man1
+INSTALL_LMOD=${prefix}/share/lua/${V}
+INSTALL_CMOD=${prefix}/lib/lua/${V}
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: Lua
+Description: An Extensible Extension Language
+Version: ${R}
+Requires:
+Libs: -L${libdir} -llua -lm -ldl
+Cflags: -I${includedir}
+EOF
+
+sed -i "s|@PREFIX@|$PREFIX|" lua.pc
+
+patch -Np1 -i ./lua-{version}-shared_library-1.patch
+make linux
+'''
+]
+install_commands = [
+'''
+set -e
+make -j$RAD_CORES INSTALL_TOP="$DESTDIR$PREFIX" \
+  INSTALL_DATA="cp -d" \
+  INSTALL_MAN="$DESTDIR$PREFIX/share/man/man1" \
+  TO_LIB="liblua.so liblua.so.5.4 liblua.so.{version}" \
+  install
+
+  mkdir -pv "$DESTDIR$PREFIX/share/doc/lua-{version}"
+  cp -v doc/*.{html,css,gif,png} "$DESTDIR$PREFIX/share/doc/lua-{version}"
+
+  install -v -m644 -D lua.pc "$DESTDIR$PREFIX/lib/pkgconfig/lua.pc"
+'''
+]

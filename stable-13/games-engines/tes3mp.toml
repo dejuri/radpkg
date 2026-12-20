@@ -1,0 +1,51 @@
+[package]
+name = "tes3mp"
+version = "0.8.1"
+description = "TES3MP: multiplayer for OpenMW"
+source = "https://github.com/TES3MP/openmw-tes3mp/archive/refs/tags/tes3mp-0.8.1.tar.gz"
+sha256 = "0c22375e1add643fbd194d9dc609a152a8b868f6c264d0dd106f29cc0654f5f8"
+
+[build]
+system = "manual"
+depends = "media-video/ffmpeg4,dev-games/openscenegraph,dev-games/mygui,sci-physics/bullet,media-libs/openal,dev-libs/boost,media-libs/sdl2-compat,dev-lang/luajit,net-libs/raknet-tes3mp,dev-qt/qtbase5,app-arch/lz4,app-arch/unshield,x11-libs/libXt,dev-games/tes3mp-corescripts"
+build_commands = [
+'''
+sed -i 's/addr((void\*)(addr))/addr(addr)/' apps/openmw-mp/Script/Types.hpp
+sed -i '1i #include <list>' apps/openmw/mwstate/charactermanager.hpp
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=$PREFIX \
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DCMAKE_POLICY_DEFAULT_CMP0167=NEW \
+  -DCMAKE_CXX_FLAGS="-fpermissive -include cstdint -include algorithm -include limits -include cstring -include memory" \
+  -DCMAKE_PREFIX_PATH="/opt/ffmpeg4;/opt/qt5" \
+  -DCMAKE_INSTALL_RPATH="/opt/ffmpeg4/lib;/opt/qt5/lib" \
+  -DDESIRED_QT_VERSION=5 \
+  -DBUILD_OPENMW_MP=ON -DBUILD_OPENMW={use.openmw.BUILD_OPENMW} \
+  -DBUILD_BROWSER={use.browser.BUILD_BROWSER} -DBUILD_LAUNCHER={use.launcher.BUILD_LAUNCHER} \
+  -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_ESSIMPORTER=ON \
+  -DBUILD_OPENCS=OFF -DBUILD_WIZARD={use.wizard.BUILD_WIZARD} -DBUILD_MWINIIMPORTER=ON \
+  -DBUILD_NIFTEST=OFF \
+  -DRakNet_INCLUDES=$PREFIX/include/raknet \
+  -DRakNet_LIBRARY_RELEASE=$PREFIX/lib/libRakNetLibStatic.a \
+  -DRakNet_LIBRARY_DEBUG=$PREFIX/lib/libRakNetLibStatic.a
+cmake --build build -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+DESTDIR=$DESTDIR cmake --install build
+'''
+]
+
+[use.wizard]
+"BUILD_WIZARD" = ["ON", "OFF"]
+
+[use.browser]
+"BUILD_BROWSER" = ["ON", "OFF"]
+
+[use.openmw]
+"BUILD_OPENMW" = ["ON", "OFF"]
+
+[use.launcher]
+"BUILD_LAUNCHER" = ["ON", "OFF"]

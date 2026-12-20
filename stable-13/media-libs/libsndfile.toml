@@ -1,0 +1,19 @@
+[package]
+name = "libsndfile"
+version = "1.2.2"
+description = "Libsndfile is a library of C routines for reading and writing files containing sampled audio data"
+source = "https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"
+sha256 = "3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e"
+
+[build]
+system = "manual"
+depends = "media-libs/flac,media-libs/opus,media-libs/libvorbis"
+build_commands = [
+'''
+  sed -i '/typedef enum/,/bool ;/d' src/ALAC/alac_{en,de}coder.c
+  ./configure --prefix=$PREFIX    \
+            --docdir=$PREFIX/share/doc/libsndfile-{version} &&
+  make -j$RAD_CORES
+'''
+]
+install_command = "make DESTDIR=$DESTDIR install"

@@ -1,0 +1,31 @@
+[package]
+name = "mygui"
+version = "3.4.1"
+description = "MyGUI"
+source = "https://github.com/MyGUI/mygui/archive/refs/tags/MyGUI3.4.1.tar.gz"
+sha256 = "bdf730bdeb4ad89e6b8223967db01aa5274d2b93adc2c0d6aa4842faeed4de1a"
+
+[build]
+system = "manual"
+depends = "media-libs/freetype,dev-libs/boost"
+build_commands = [
+'''
+sed -i 's/CMP0048 OLD/CMP0048 NEW/' CMakeLists.txt
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=$PREFIX \
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DCMAKE_CXX_FLAGS="-include cstdint" \
+  -DMYGUI_RENDERSYSTEM=1 \
+  -DMYGUI_BUILD_DEMOS=OFF \
+  -DMYGUI_BUILD_TOOLS=OFF \
+  -DMYGUI_BUILD_PLUGINS=OFF \
+  -DMYGUI_DONT_USE_OBSOLETE=ON
+cmake --build build -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+DESTDIR=$DESTDIR cmake --install build
+'''
+]

@@ -1,0 +1,19 @@
+[package]
+name = "speex"
+version = "1.2.1"
+description = "Speex is an audio compression format designed specifically for speech. It is well-adapted to internet applications and provides useful features that are not present in most other CODECs"
+source = "https://downloads.xiph.org/releases/speex/speex-1.2.1.tar.gz"
+sha256 = "4b44d4f2b38a370a2d98a78329fefc56a0cf93d1c1be70029217baae6628feea"
+
+[build]
+system = "manual"
+depends = "media-libs/libogg"
+build_commands = [
+'''
+  ./configure --prefix=$PREFIX    \
+            --disable-static \
+            --docdir=$PREFIX/share/doc/speex-{version} &&
+  make -j$RAD_CORES
+'''
+]
+install_command = "make DESTDIR=$DESTDIR install"

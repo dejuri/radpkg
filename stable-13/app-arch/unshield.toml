@@ -1,0 +1,14 @@
+[package]
+name = "unshield"
+version = "1.5.1"
+description = "Extract files from InstallShield cabinet archives"
+source = "https://github.com/twogood/unshield/archive/refs/tags/1.5.1.tar.gz"
+sha256 = "34cd97ff1e6f764436d71676e3d6842dc7bd8e2dd5014068da5c560fe4661f60"
+
+[build]
+system = "cmake"
+depends = "dev-libs/openssl,sys-libs/zlib"
+configure_args = [
+  "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+  "-DBUILD_STATIC=OFF"
+]

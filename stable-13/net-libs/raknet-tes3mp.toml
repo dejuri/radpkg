@@ -1,0 +1,29 @@
+[package]
+name = "raknet-tes3mp"
+version = "1.001"
+description = "CrabNet: TES3MP fork of RakNet (static)"
+source = "https://github.com/TES3MP/CrabNet/archive/19e66190e83f53bcdcbcd6513238ed2e54878a21.tar.gz"
+sha256 = "801cd219c8144f51dab21745e07470840583abde2741b08fc6c190e581843c80"
+unfree = false
+
+[build]
+system = "manual"
+depends = "dev-build/cmake"
+build_commands = [
+'''
+mkdir -p build
+cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_CXX_FLAGS="-include cstdint"
+make -j$RAD_CORES RakNetLibStatic
+'''
+]
+install_commands = [
+'''
+mkdir -p $DESTDIR$PREFIX/lib $DESTDIR$PREFIX/include/raknet
+cp build/lib/libRakNetLibStatic.a $DESTDIR$PREFIX/lib/
+cp -r include/raknet/. $DESTDIR$PREFIX/include/raknet/
+cd Source
+find Utils -name "*.h" -exec cp --parents {} $DESTDIR$PREFIX/include/raknet/ \;
+ln -s . $DESTDIR$PREFIX/include/raknet/raknet
+'''
+]

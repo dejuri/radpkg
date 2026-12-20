@@ -1,0 +1,22 @@
+[package]
+name = "libvorbis"
+version = "1.3.7"
+description = "The libvorbis package contains a general purpose audio and music encoding format. This is useful for creating (encoding) and playing (decoding) sound in an open (patent free) format"
+source = "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz"
+sha256 = "b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b"
+
+[build]
+system = "manual"
+depends = "media-libs/libogg"
+build_commands = [
+'''
+  ./configure --prefix=$PREFIX --disable-static &&
+  make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+  make DESTDIR=$DESTDIR install &&
+  install -v -m644 doc/Vorbis* $DESTDIR$PREFIX/share/doc/libvorbis-{version}
+'''
+]

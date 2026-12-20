@@ -1,0 +1,21 @@
+[package]
+name = "libXt"
+version = "1.3.1"
+description = "X Toolkit Intrinsics library"
+source = "https://www.x.org/releases/individual/lib/libXt-1.3.1.tar.xz"
+sha256 = "e0a774b33324f4d4c05b199ea45050f87206586d81655f8bef4dba434d931288"
+
+[build]
+system = "manual"
+depends = "x11-libs/libSM,x11-libs/libICE,x11-libs/libxcb,x11-base/xorg-proto"
+build_commands = [
+'''
+./configure --prefix=$PREFIX --disable-static --disable-specs --disable-docs
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+make DESTDIR=$DESTDIR install
+'''
+]

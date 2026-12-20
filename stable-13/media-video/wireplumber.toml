@@ -1,0 +1,30 @@
+[package]
+name = "wireplumber"
+version = "0.5.21"
+description = "The Wireplumber package contains a session and policy manager for Pipewire"
+source = "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.21/wireplumber-0.5.21.tar.bz2"
+sha256 = "b5da3bbcd2c4f5cbb2527533718403b4414fd4c3e7a334cc2e4f5f5da3ee97aa"
+
+[build]
+system = "manual"
+depends = "sys-auth/elogind,dev-libs/glib,media-video/pipewire,dev-lang/lua"
+build_commands = [
+'''
+mkdir build
+cd    build
+
+meson setup --prefix=$PREFIX --buildtype=release -D system-lua=true ..
+ninja -j$RAD_CORES
+'''
+]
+install_commands = [
+  "DESTDIR=$DESTDIR ninja -C build install",
+  "mv -v $DESTDIR$PREFIX/share/doc/wireplumber $DESTDIR$PREFIX/share/doc/wireplumber-{version}"
+]
+post_install = [
+'''
+rm -vf /etc/xdg/autostart/pulseaudio.desktop         &&
+rm -vf /etc/xdg/Xwayland-session.d/00-pulseaudio-x11 &&
+sed -e '$a autospawn = no' -i /etc/pulse/client.conf
+'''
+]

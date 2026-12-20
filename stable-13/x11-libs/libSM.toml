@@ -1,0 +1,21 @@
+[package]
+name = "libSM"
+version = "1.2.6"
+description = "X Session Management library"
+source = "https://www.x.org/releases/individual/lib/libSM-1.2.6.tar.xz"
+sha256 = "be7c0abdb15cbfd29ac62573c1c82e877f9d4047ad15321e7ea97d1e43d835be"
+
+[build]
+system = "manual"
+depends = "x11-libs/libICE,x11-base/xorg-proto,sys-apps/util-linux"
+build_commands = [
+'''
+./configure --prefix=$PREFIX --disable-static --docdir=$PREFIX/share/doc/libSM
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+make DESTDIR=$DESTDIR install
+'''
+]

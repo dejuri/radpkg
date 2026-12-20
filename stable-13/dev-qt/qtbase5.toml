@@ -1,0 +1,16 @@
+[package]
+name = "qtbase5"
+version = "5.15.16"
+description = "Qt5 base installed to /opt/qt5 (only for tes3mp launcher/browser, no SSL)"
+source = "https://download.qt.io/archive/qt/5.15/5.15.16/submodules/qtbase-everywhere-opensource-src-5.15.16.tar.xz"
+sha256 = "b04815058c18058b6ba837206756a2c87d1391f07a0dcb0dd314f970fd041592"
+unfree = false
+
+[build]
+system = "manual"
+depends = "harfbuzz,gdk-pixbuf,xorg-libs,dbus,pango"
+build_commands = [
+  "./configure -prefix /opt/qt5 -opensource -confirm-license -release -nomake examples -nomake tests -no-openssl -system-zlib -system-libpng -system-libjpeg -system-freetype -system-harfbuzz -no-sql-mysql -no-sql-psql -no-sql-odbc",
+  "make -j$RAD_CORES"
+]
+install_commands = [ "make INSTALL_ROOT=$DESTDIR install" ]

@@ -1,0 +1,32 @@
+[package]
+name = "libical"
+version = "4.0.9"
+description = "The libical package contains an implementation of the iCalendar protocols and data formats"
+source = "https://github.com/libical/libical/releases/download/v4.0.9/libical-4.0.9.tar.gz"
+sha256 = "7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58"
+
+[build]
+system = "manual"
+depends = "dev-build/cmake,dev-libs/glib,dev-libs/libxml2,dev-lang/vala"
+build_commands = [
+'''
+  mkdir build
+  cd build
+
+  cmake -D CMAKE_INSTALL_PREFIX=$PREFIX  \
+      -D CMAKE_BUILD_TYPE=Release   \
+      -D LIBICAL_STATIC=NO          \
+      -D LIBICAL_BUILD_DOCS=false   \
+      -D LIBICAL_GLIB_VAPI=true     \
+      -D LIBICAL_JAVA_BINDINGS=OFF  \
+      -D LIBICAL_GOBJECT_INTROSPECTION=true \
+      ..
+  make -j1
+'''
+]
+install_commands = [
+'''
+  cd build
+  make DESTDIR=$DESTDIR install
+'''
+]

@@ -1,0 +1,21 @@
+[package]
+name = "libICE"
+version = "1.1.2"
+description = "X Inter-Client Exchange library"
+source = "https://www.x.org/releases/individual/lib/libICE-1.1.2.tar.xz"
+sha256 = "974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625"
+
+[build]
+system = "manual"
+depends = "x11-base/xorg-proto,x11-misc/util-macros"
+build_commands = [
+'''
+./configure --prefix=$PREFIX --disable-static --disable-docs --disable-specs
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+'''
+make DESTDIR=$DESTDIR install
+'''
+]
