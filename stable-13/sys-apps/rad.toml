@@ -1,9 +1,9 @@
 [package]
 name = "rad"
-version = "26.11.27"
+version = "26.12.21"
 description = "A utility for managing TOML-format packages of your own repository (source-based)"
-source = "https://github.com/dejuri/rad/archive/refs/tags/26.11.27.tar.gz"
-sha256 = "fde63aeee89784eec63d70b73adf400c43df7301301a36cd255de5e1049b5886"
+source = "https://github.com/dejuri/rad/archive/refs/tags/26.12.21.tar.gz"
+sha256 = "cf3372f79839e8639d80ffa8c18ea0b6ad684c1299263c78bce45b5a4870a30b"
 
 [build]
 system = "cargo"

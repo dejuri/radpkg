@@ -10,12 +10,13 @@ system = "manual"
 depends = "net-wireless/bluez,sys-apps/dbus,media-libs/gstreamer,media-libs/gst-plugins-base,media-sound/pulseaudio,media-libs/sbc,media-libs/v4l-utils"
 build_commands = [
 '''
+  set -e
   mkdir build
   cd    build
 
-  meson setup ..
-        --prefix=$PREFIX
-        --buildtype=release
+  meson setup .. \
+        --prefix=$PREFIX \
+        --buildtype=release \
         -D session-managers="[]"
   ninja -j$RAD_CORES
 '''
