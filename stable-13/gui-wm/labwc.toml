@@ -7,3 +7,5 @@ sha256 = "fae023b6fe022f7057556707a17cdb2d98e0138c5dffaedaa1dade975699f9e8"
 
 [build]
 system = "meson"
+# unfinished
+depends = "app-text/scdoc,dev-build/meson,dev-libs/glib,dev-libs/libinput,dev-libs/libxml2,dev-libs/wayland,dev-libs/wayland-protocols,gui-libs/wlroots,media-libs/libpng,sys-devel/gettext,x11-libs/xorg-libs,x11-libs/libxkbcommon,x11-libs/pango,x11-libs/pixman,x11-libs/libxcb,x11-libs/libdrm"
