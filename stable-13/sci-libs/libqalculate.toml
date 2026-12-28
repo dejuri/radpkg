@@ -1,0 +1,22 @@
+[package]
+name = "libqalculate"
+version = "5.13.1"
+description = "The libqalculate package contains a library that provides functions for a multi-purpose calculator"
+source = "https://github.com/Qalculate/libqalculate/releases/download/v5.13.1/libqalculate-5.13.1.tar.gz"
+sha256 = "cf8d3eaf3d85030115701e997b6585e69573e71add88e7758486c5d1b01d3cc3"
+
+[build]
+system = "manual"
+depends = "dev-libs/icu,net-misc/curl,dev-libs/libxml2"
+build_commands = [
+'''
+./configure --prefix=$PREFIX \
+            --disable-static \
+            --docdir=$DESTDIR$PREFIX/share/doc/libqalculate-{version}
+make -j$RAD_CORES
+'''
+]
+install_commands = [
+  "make DESTDIR=$DESTDIR install",
+  "rm -v $DESTDIR$PREFIX/lib/libqalculate.la"
+]
