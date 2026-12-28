@@ -30,6 +30,7 @@ set -e
 cd source
 if [ "$IS_M32" = 1 ]; then
   make DESTDIR=$PWD/DESTDIR install
+  mkdir $DESTDIR$PREFIX/lib32 -p
   cp -Rv DESTDIR$PREFIX/lib32/* $DESTDIR$PREFIX/lib32
   rm -rf DESTDIR
 else
